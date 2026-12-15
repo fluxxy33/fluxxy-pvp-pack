@@ -1,0 +1,137 @@
+# Rebuilds the mod for each new Horizon Nightly: bumps the patch version, signs the .hmod,
+# publishes a GitHub release and pushes the registry entry to the horizon-mods fork.
+# Secrets: MINISIGN_KEY (the secret key file's text), MINISIGN_PASSWORD (its password, empty if
+# none), REGISTRY_TOKEN (fine-grained token: Contents read/write on fluxxy33/horizon-mods only).
+name: nightly-rebuild
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-rebuild
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the newest Nightly
+        id: nightly
+        run: |
+          line=$(git ls-remote --tags https://github.com/horizon-rust/horizon 'refs/tags/nightly-source/*' \
+            | grep -v '\^{}' | sort -k2,2 | tail -1)
+          sha=${line%%[[:space:]]*}
+          tag=${line##*/}
+          current=$(sed -n 's/^sdk = "\(.*\)"/\1/p' Cargo.toml)
+          echo "newest: $tag ($sha), mod is on $current"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.playhorizon.dev/sdk-$sha/SHA256SUMS")
+          if [ "$sha" = "$current" ] || [ "$code" != 200 ]; then
+            echo "Nothing to do (SDK download: HTTP $code)."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "name=${tag%-*}" >> "$GITHUB_OUTPUT"
+
+      - name: Build cargo-horizon-mod from that Nightly
+        if: steps.nightly.outputs.new == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/horizon" && cd "$RUNNER_TEMP/horizon"
+          git init -q && git fetch -q --depth=1 https://github.com/horizon-rust/horizon "${{ steps.nightly.outputs.sha }}"
+          git checkout -q FETCH_HEAD
+          cargo build --release -p cargo-horizon-mod
+          cp target/release/cargo-horizon-mod ~/.cargo/bin/
+
+      - name: Rebuild, test and check the mod
+        id: build
+        if: steps.nightly.outputs.new == 'true'
+        run: |
+          old=$(sed -n 's/^version = "\(.*\)"/\1/p' horizon-mod.toml)
+          IFS=. read -r major minor patch <<< "$old"
+          new="$major.$minor.$((patch + 1))"
+          sed -i "s/^sdk = \".*\"/sdk = \"${{ steps.nightly.outputs.sha }}\"/" Cargo.toml
+          sed -i "s/^version = \"$old\"/version = \"$new\"/" Cargo.toml horizon-mod.toml
+          rm -rf .horizon/sdk
+          cargo horizon-mod build
+          cargo test
+          cargo horizon-mod check
+          cargo horizon-mod check target/horizon-mod/fluxxy_pvp.hmod
+          file="fluxxy_pvp-$new.hmod"
+          cp target/horizon-mod/fluxxy_pvp.hmod "$file"
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Sign
+        if: steps.nightly.outputs.new == 'true'
+        env:
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq minisign
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_KEY" > "$key"
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "${{ steps.build.outputs.file }}"
+          rm -f "$key"
+          printf '%s\n' "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55" > "$RUNNER_TEMP/minisign.pub"
+          minisign -V -p "$RUNNER_TEMP/minisign.pub" -m "${{ steps.build.outputs.file }}"
+
+      - name: Commit, tag and release
+        if: steps.nightly.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.build.outputs.version }}"
+          note="Rebuilt for Horizon's ${{ steps.nightly.outputs.name }} (${{ steps.nightly.outputs.sha }}). No other change."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.toml Cargo.lock horizon-mod.toml
+          git commit -q -m "$v: rebuilt for Horizon's ${{ steps.nightly.outputs.name }}"
+          git push origin HEAD:main
+          gh release create "$v" "${{ steps.build.outputs.file }}" --target main --title "$v" --notes "$note"
+
+      - name: Push the registry entry to the fork
+        if: steps.nightly.outputs.new == 'true'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          v="${{ steps.build.outputs.version }}"
+          file="${{ steps.build.outputs.file }}"
+          branch="fluxxy-pvp-$v"
+          work="$PWD"
+          git clone -q --depth=20 https://github.com/horizon-rust/horizon-mods "$RUNNER_TEMP/registry"
+          cd "$RUNNER_TEMP/registry"
+          git checkout -q -b "$branch"
+          python3 "$work/tools/registry_entry.py" mods/fluxxy_pvp.toml "$v" "$file" \
+            "$(sha256sum "$work/$file" | cut -d' ' -f1)" "$work/$file.minisig" \
+            "Rebuilt for Horizon's ${{ steps.nightly.outputs.name }} (${{ steps.nightly.outputs.sha }}). No other change."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -am "Update fluxxy_pvp $v"
+          git push -q "https://x-access-token:$REGISTRY_TOKEN@github.com/fluxxy33/horizon-mods" "$branch"
+          body=$(python3 - "$v" "$file" "${{ steps.nightly.outputs.name }}" <<'PY'
+          import sys, urllib.parse as u
+          v, f, n = sys.argv[1:4]
+          b = f"""**Project:** fluxxy_pvp, update to {v}
+
+          **File:** https://github.com/fluxxy33/fluxxy-pvp-pack/releases/download/{v}/{f}
+
+          - [x] I made it, or I am allowed to publish it, under the licence the entry names.
+          - [x] If it ports or translates another mod, the original's licence allows it (or its authors agreed), and my page credits and links the original.
+          - [x] It has no code, assets or data from Minecraft, Mojang or Microsoft, and nothing that harms players.
+          - [x] I read and accept the [mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md): I am this project's author or publisher and responsible for it; the Horizon project is not.
+          - [x] The `source` link has the code this file was built from.
+          - [x] I ran `cargo horizon-mod check <file>` and it passed.
+
+          Rebuilt for Horizon's {n}. No other change."""
+          print(u.quote(b))
+          PY
+          )
+          url="https://github.com/horizon-rust/horizon-mods/compare/main...fluxxy33:horizon-mods:$branch?expand=1&title=Update%20fluxxy_pvp%20$v&body=$body"
+          echo "### Open the registry pull request: [click here]($url)" >> "$GITHUB_STEP_SUMMARY"
