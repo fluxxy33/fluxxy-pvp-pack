@@ -95,7 +95,7 @@ jobs:
           git add Cargo.toml Cargo.lock horizon-mod.toml
           git commit -q -m "$v: rebuilt for Horizon's ${{ steps.nightly.outputs.name }}"
           git push origin HEAD:main
-          gh release create "$v" "${{ steps.build.outputs.file }}" --target main --title "$v" --notes "$note"
+          gh release create "$v" "${{ steps.build.outputs.file }}" "${{ steps.build.outputs.file }}.minisig" --target main --title "$v" --notes "$note"
 
       - name: Push the registry entry to the fork
         if: steps.nightly.outputs.new == 'true'
