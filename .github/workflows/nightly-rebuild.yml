@@ -59,6 +59,7 @@ jobs:
           sed -i "s/^sdk = \".*\"/sdk = \"${{ steps.nightly.outputs.sha }}\"/" Cargo.toml
           sed -i "s/^version = \"$old\"/version = \"$new\"/" Cargo.toml horizon-mod.toml
           rm -rf .horizon/sdk
+          rustup target add wasm32-unknown-unknown
           # --wasm compiles mod.wasm; plain build only packs a mod.wasm already there.
           cargo horizon-mod build --wasm
           cargo test
