@@ -58,6 +58,8 @@ jobs:
           new="$major.$minor.$((patch + 1))"
           sed -i "s/^sdk = \".*\"/sdk = \"${{ steps.nightly.outputs.sha }}\"/" Cargo.toml
           sed -i "s/^version = \"$old\"/version = \"$new\"/" Cargo.toml horizon-mod.toml
+          # The build writes [wasm] into the package; newer SDKs refuse it in the project.
+          sed -i '/^\[wasm\]/,$d' horizon-mod.toml
           rm -rf .horizon/sdk
           cargo horizon-mod build
           cargo test
