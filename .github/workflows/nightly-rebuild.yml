@@ -81,8 +81,7 @@ jobs:
           printf '%s\n' "$MINISIGN_KEY" > "$key"
           printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "${{ steps.build.outputs.file }}"
           rm -f "$key"
-          printf '%s\n' "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55" > "$RUNNER_TEMP/minisign.pub"
-          minisign -V -p "$RUNNER_TEMP/minisign.pub" -m "${{ steps.build.outputs.file }}"
+          minisign -V -P "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55" -m "${{ steps.build.outputs.file }}"
 
       - name: Commit, tag and release
         if: steps.nightly.outputs.new == 'true'
