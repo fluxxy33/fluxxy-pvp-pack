@@ -111,7 +111,8 @@ jobs:
           git checkout -q -b "$branch"
           python3 "$work/tools/registry_entry.py" mods/fluxxy_pvp.toml "$v" "$file" \
             "$(sha256sum "$work/$file" | cut -d' ' -f1)" "$work/$file.minisig" \
-            "Rebuilt for Horizon's ${{ steps.nightly.outputs.name }} (${{ steps.nightly.outputs.sha }}). No other change."
+            "Rebuilt for Horizon's ${{ steps.nightly.outputs.name }} (${{ steps.nightly.outputs.sha }}). No other change." \
+            "$(jq -er .minecraft.version "$RUNNER_TEMP/horizon/research-lock.json")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -am "Update fluxxy_pvp $v"

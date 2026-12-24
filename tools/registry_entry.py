@@ -1,16 +1,16 @@
 """Adds a [[versions]] block on top of a horizon-mods registry entry.
 
-Usage: registry_entry.py <mods/fluxxy_pvp.toml> <version> <file> <sha256> <minisig> <changelog>
+Usage: registry_entry.py <mods/fluxxy_pvp.toml> <version> <file> <sha256> <minisig> <changelog> <game>
 """
 import datetime
 import sys
 
-path, version, file, sha256, minisig, changelog = sys.argv[1:7]
+path, version, file, sha256, minisig, changelog, game = sys.argv[1:8]
 signature = open(minisig, encoding="utf-8").read().strip()
 entry = f'''[[versions]]
 version = "{version}"
 published = "{datetime.date.today().isoformat()}"
-game = "26.3"
+game = "{game}"
 file = "{file}"
 sha256 = "{sha256}"
 signature = """
