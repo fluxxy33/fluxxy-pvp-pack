@@ -1,5 +1,5 @@
-"""The mods' icons: the icon of Papillon Shaders (same author) as it is, `papillon.png`, with a small
-sign of each mod in its corner, clear of the butterfly.
+"""The mods' icons: the butterfly of Papillon Shaders' icon (same author) as it is, `papillon.png`,
+with a small sign of each mod in the corner, clear of it.
 
 Usage: python3 tools/draw_icons.py   (from anywhere; needs Pillow)
 """
@@ -9,8 +9,8 @@ from pathlib import Path
 from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
-# A sign's pixels, and where its lower right corner is.
-CELL, END = 4, 392
+# The icon's side, the butterfly's pixels and its corner, a sign's pixels.
+SIDE, WING, AT, CELL = 320, 8, (32, 16), 4
 INK = (8, 14, 40)
 SKULL = [
     "......########......", "....##wwwwwwoo##....", "...#wwwwwwwooooo#...", "..#wwwwwwwoooooos#..",
@@ -69,9 +69,11 @@ def compass():
 
 
 for mod, sign in [("compass", compass()), ("combat", sword()), ("kill", skull())]:
-    img = Image.open(TOOLS / "papillon.png").convert("RGB")
+    img = Image.new("RGBA", (SIDE, SIDE))
+    butterfly = Image.open(TOOLS / "papillon.png")
+    img.paste(butterfly.resize((butterfly.width * WING, butterfly.height * WING), Image.NEAREST), AT)
     right, low = max(x for x, _ in sign) + 1, max(y for _, y in sign) + 1
     for (x, y), colour in sign.items():
-        left, top = END - (right - x) * CELL, END - (low - y) * CELL
-        img.paste(colour, (left, top, left + CELL, top + CELL))
+        left, top = SIDE - (right - x) * CELL, SIDE - (low - y) * CELL
+        img.paste(colour + (255,), (left, top, left + CELL, top + CELL))
     img.save(TOOLS.parent / f"papillon_{mod}" / "icon.png", optimize=True)
