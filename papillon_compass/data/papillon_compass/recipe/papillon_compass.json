@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    " A ",
+    "ACA",
+    " A "
+  ],
+  "result": {
+    "id": "minecraft:compass",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_compass": {}
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_compass.item",
+        "fallback": "Papillon Compass",
+        "italic": false
+      },
+      "minecraft:enchantment_glint_override": false,
+      "minecraft:item_model": "papillon_compass:papillon_compass"
+    }
+  }
+}

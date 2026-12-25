@@ -1,0 +1,6 @@
+{
+  "papillon_combat.setting.body": "Animations du corps",
+  "papillon_combat.setting.body.tooltip": "Les joueurs frappent avec les bras, le buste et les jambes, vus de l'extérieur",
+  "papillon_combat.setting.hand": "Animations à la première personne",
+  "papillon_combat.setting.hand.tooltip": "Ton arme suit chaque coup de l'enchaînement dans ta propre vue"
+}

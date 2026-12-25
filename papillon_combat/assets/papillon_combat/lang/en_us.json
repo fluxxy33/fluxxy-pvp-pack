@@ -1,0 +1,6 @@
+{
+  "papillon_combat.setting.body": "Body animations",
+  "papillon_combat.setting.body.tooltip": "Players swing with their arms, chest and legs, seen from outside",
+  "papillon_combat.setting.hand": "First-person animations",
+  "papillon_combat.setting.hand.tooltip": "Your weapon follows each swing of the combo in your own view"
+}

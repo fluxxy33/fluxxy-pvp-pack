@@ -1,0 +1,31 @@
+id = "papillon_combat"
+kind = "mod"
+name = "Papillon Combat"
+summary = "Charged swings hit everyone in their arc, in three-step combos with their own animations."
+description = """
+Real swings for swords, axes, maces, tridents and hoes: a charged hit takes everyone in its arc, and swings follow each
+other in three-step combos, each with its own animation in your view and on every player's body.
+
+- The hit on whoever you aim at is the game's own. Up to five others in the arc take the same hit, through the game's
+  own attack: armour, enchantments, teams and protection mods count as ever.
+- The weapon must be charged. The arc never goes past your own reach or through walls.
+- It takes monsters, whatever is after you, and players where PvP is on. Never animals, villagers or pets.
+- Two switches in Options > Mods > Papillon Combat turn the animations off.
+
+**Multiplayer:** the arcs work only where the server has the mod: single player, LAN worlds and servers that install it.
+On a server without it only the animations play, on your own screen: hits, reach and timing stay the game's. Some servers
+disallow combat mods of any kind or may flag them: check their rules first.
+
+An original mod: it shares its idea with Java's combat overhauls, and its code, animations, texts and art are its own.
+English and French. A WebAssembly mod: install it from the launcher's Mods page, with nothing to build.
+"""
+authors = ["fluxxy33"]
+owners = ["fluxxy33"]
+owner_ids = [217227875]
+license = "MIT"
+source = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/papillon_combat"
+icon = "icons/papillon_combat.png"
+key = "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55"
+categories = ["equipment", "game-mechanics"]
+tags = ["combat", "melee", "combo", "sword", "animation"]
+
