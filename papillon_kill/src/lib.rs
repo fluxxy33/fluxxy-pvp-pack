@@ -1,4 +1,4 @@
-//! Papillon Kill: the player you kill plays one of 28 animations, at random.
+//! Papillon Kill Animations: the player you kill plays one of 28 animations, at random.
 //!
 //! Drawn on this window alone, from what any server tells it: nothing is sent and nothing about the
 //! fight changes. While the game shows the dead body, that body is posed. A server may take it away

@@ -1,4 +1,4 @@
-//! Papillon Combat: charged swings of melee weapons hit everyone in their arc, in three-step combos
+//! Papillon Combat Animations: charged swings of melee weapons hit everyone in their arc, in three-step combos
 //! with their own animations.
 //!
 //! The hit on the entity aimed at stays the game's. The server adds the others in the arc once the

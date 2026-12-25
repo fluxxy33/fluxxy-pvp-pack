@@ -1,4 +1,4 @@
-# Papillon Combat
+# Papillon Combat Animations
 
 A Horizon mod (WebAssembly) that gives melee weapons real swings: a charged hit takes everyone in its arc, and swings
 follow each other in three-step combos, each with its own animation.
@@ -20,7 +20,7 @@ follow each other in three-step combos, each with its own animation.
   animals, villagers, pets, or endermen, piglins and zombified piglins that have nothing against you.
 - **Digging is digging**: aiming at a block, you swing only if an enemy is in the arc.
 - **Animations** in your own view and on every player's body: arms, elbows, wrist, chest and stride. Left-handed players
-  get theirs mirrored. **Options > Mods > Papillon Combat > Config** turns each off.
+  get theirs mirrored. **Options > Mods > Papillon Combat Animations > Config** turns each off.
 
 Spears keep the game's own jab and charge. Swords, axes and hoes are found by their item tag, so other mods' weapons
 work when they carry it.

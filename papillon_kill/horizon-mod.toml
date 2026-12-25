@@ -1,5 +1,5 @@
 id = "papillon_kill"
-name = "Papillon Kill"
+name = "Papillon Kill Animations"
 version = "1.0.0"
 description = "Kill a player and their body plays one of 28 animations, at random."
 authors = ["fluxxy33"]

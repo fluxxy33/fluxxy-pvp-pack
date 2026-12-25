@@ -1,6 +1,6 @@
 id = "papillon_combat"
 kind = "mod"
-name = "Papillon Combat"
+name = "Papillon Combat Animations"
 summary = "Charged swings hit everyone in their arc, in three-step combos with their own animations."
 description = """
 Real swings for swords, axes, maces, tridents and hoes: a charged hit takes everyone in its arc, and swings follow each
@@ -10,7 +10,7 @@ other in three-step combos, each with its own animation in your view and on ever
   own attack: armour, enchantments, teams and protection mods count as ever.
 - The weapon must be charged. The arc never goes past your own reach or through walls.
 - It takes monsters, whatever is after you, and players where PvP is on. Never animals, villagers or pets.
-- Two switches in Options > Mods > Papillon Combat turn the animations off.
+- Two switches in Options > Mods > Papillon Combat Animations turn the animations off.
 
 **Multiplayer:** the arcs work only where the server has the mod: single player, LAN worlds and servers that install it.
 On a server without it only the animations play, on your own screen: hits, reach and timing stay the game's. Some servers

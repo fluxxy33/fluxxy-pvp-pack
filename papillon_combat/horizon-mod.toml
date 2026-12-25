@@ -1,5 +1,5 @@
 id = "papillon_combat"
-name = "Papillon Combat"
+name = "Papillon Combat Animations"
 version = "1.0.0"
 description = "Charged swings hit everyone in their arc, in three-step combos with their own animations."
 authors = ["fluxxy33"]

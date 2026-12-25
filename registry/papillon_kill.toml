@@ -1,6 +1,6 @@
 id = "papillon_kill"
 kind = "mod"
-name = "Papillon Kill"
+name = "Papillon Kill Animations"
 summary = "Kill a player and their body plays one of 28 animations, at random."
 description = """
 Kill a player, and their body plays one of **28 animations**: backflip, rocket, disco, puppet, ragdoll, drill, pancake,

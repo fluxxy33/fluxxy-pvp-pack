@@ -1,4 +1,4 @@
-# Papillon Kill
+# Papillon Kill Animations
 
 A Horizon mod (WebAssembly): kill a player, and their body plays one of **28 animations**, at random and never the same
 twice in a row.
