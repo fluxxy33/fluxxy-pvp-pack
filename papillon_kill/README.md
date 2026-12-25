@@ -1,0 +1,45 @@
+# Papillon Kill
+
+A Horizon mod (WebAssembly): kill a player, and their body plays one of **28 animations**, at random and never the same
+twice in a row.
+
+| | | | |
+|---|---|---|---|
+| 1 Backflip | 8 Disco | 15 Drill | 22 Electric shock |
+| 2 Front flip | 9 Angel | 16 Lotus | 23 Ragdoll |
+| 3 Tornado | 10 Shutdown | 17 Butterfly | 24 Matrix |
+| 4 Rocket | 11 Cartwheel | 18 Dab | 25 Melt |
+| 5 Pancake | 12 Puppet | 19 Timber | 26 Glitch |
+| 6 Balloon | 13 Helicopter | 20 Shrink | 27 Voodoo |
+| 7 Knees | 14 Head spin | 21 Superman | 28 Dragged under |
+
+**See them without a fight**: press F5 and type `/papillonkill` for the next one on your own body, or `/papillonkill 12`
+for one by its number.
+
+- It is your kill when the player dies within 5 seconds of your last hit, by hand or by arrow.
+- The body keeps its skin, armour and items. The game removes it after a second: a glowing violet shape of it then ends
+  the animation, which lasts a second and a half.
+- Many PvP servers show no death and take the loser away at once. A player gone within a second of your hit counts as
+  killed, and the shape plays the whole animation. One who leaves the game right then does too.
+- Players only: monsters and animals die as ever.
+
+## Multiplayer
+
+It works on any server and only on your own screen: nothing is sent, and hits, reach and timing are the game's. Some
+servers disallow mods of any kind: check their rules first.
+
+## Own work
+
+Kill animations exist in other mods. This one shares the idea and nothing else: its code, animations and icon are its
+own, written without looking at the files of any other.
+
+## Build
+
+With [`cargo horizon-mod`](https://github.com/horizon-rust/horizon/tree/main/docs/modding):
+
+```sh
+cargo test
+cargo horizon-mod build --wasm   # target/horizon-mod/papillon_kill.hmod
+```
+
+MIT, see [LICENSE](LICENSE).
