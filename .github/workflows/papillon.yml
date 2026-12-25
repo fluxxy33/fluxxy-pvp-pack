@@ -1,4 +1,4 @@
-# Publishes the Papillon mods (papillon_compass, papillon_combat) and rebuilds them for each new
+# Publishes the Papillon mods (papillon_compass, papillon_combat, papillon_kill) and rebuilds them for each new
 # Horizon Nightly: signs the .hmod, publishes a GitHub release and pushes the registry entry to the
 # horizon-mods fork. The first release of a mod only comes from a run started by hand.
 # The mods live on the papillon branch: the PvP pack can't be packed with other mods' code beside it.
@@ -29,6 +29,8 @@ jobs:
             name: Papillon Compass
           - id: papillon_combat
             name: Papillon Combat
+          - id: papillon_kill
+            name: Papillon Kill
     env:
       ID: ${{ matrix.id }}
       GH_TOKEN: ${{ github.token }}
