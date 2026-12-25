@@ -1,4 +1,4 @@
-"""Papillon Compass's art, drawn by this script alone: 32 item frames, their models and the icon.
+"""Papillon Compass's art, drawn by this script alone: 32 item frames and their models.
 
 A butterfly whose body is a compass dial; the needle turns by 1/32 of a turn a frame.
 Usage: python3 tools/draw_art.py   (from the mod's folder; needs Pillow)
@@ -116,7 +116,6 @@ def main():
             "on_false": model(4),
         },
     })
-    frame(4).resize((256, 256), Image.NEAREST).save("icon.png", optimize=True)
 
 
 main()

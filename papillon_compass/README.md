@@ -28,7 +28,7 @@ the mod out, or take its recipe out with a data pack.
 ## Own work
 
 Compasses that find biomes or structures exist for Java Edition (Nature's Compass, Explorer's Compass). This one shares
-the idea and nothing else: its code, texts, textures and icon are its own (`tools/draw_art.py` draws every pixel), and it
+the idea and nothing else: its code, texts, textures and icon are its own (`tools/draw_art.py` draws the compass), and it
 was written without looking at theirs.
 
 ## Build
