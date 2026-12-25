@@ -28,9 +28,9 @@ jobs:
           - id: papillon_compass
             name: Papillon Compass
           - id: papillon_combat
-            name: Papillon Combat
+            name: Papillon Combat Animations
           - id: papillon_kill
-            name: Papillon Kill
+            name: Papillon Kill Animations
     env:
       ID: ${{ matrix.id }}
       GH_TOKEN: ${{ github.token }}
