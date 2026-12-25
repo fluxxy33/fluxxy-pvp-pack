@@ -1,0 +1,155 @@
+# Publishes the Papillon mods (papillon_compass, papillon_combat) and rebuilds them for each new
+# Horizon Nightly: signs the .hmod, publishes a GitHub release and pushes the registry entry to the
+# horizon-mods fork. The first release of a mod only comes from a run started by hand.
+# The mods live on the papillon branch: the PvP pack can't be packed with other mods' code beside it.
+# Secrets: those of nightly-rebuild.yml.
+name: papillon
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: papillon
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    strategy:
+      # One after the other: each pushes to the papillon branch.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - id: papillon_compass
+            name: Papillon Compass
+          - id: papillon_combat
+            name: Papillon Combat
+    env:
+      ID: ${{ matrix.id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The mod before this one has pushed since the run started.
+          ref: papillon
+
+      - name: Find what there is to publish
+        id: plan
+        run: |
+          line=$(git ls-remote --tags https://github.com/horizon-rust/horizon 'refs/tags/nightly-source/*' \
+            | grep -v '\^{}' | sort -k2,2 | tail -1)
+          sha=${line%%[[:space:]]*}
+          tag=${line##*/}
+          current=$(sed -n 's/^sdk = "\(.*\)"/\1/p' "$ID/Cargo.toml")
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ID/horizon-mod.toml")
+          released=$(gh release list --limit 200 --json tagName --jq "[.[].tagName | select(startswith(\"$ID-\"))] | length")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.playhorizon.dev/sdk-$sha/SHA256SUMS")
+          echo "newest: $tag ($sha, SDK HTTP $code), $ID $version is on $current, $released releases"
+          if [ "$code" != 200 ] || { [ "$released" != 0 ] && [ "$sha" = "$current" ]; } \
+            || { [ "$released" = 0 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; }; then
+            echo "Nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          new=$version
+          note="First release, for Horizon's ${tag%-*} ($sha)."
+          if [ "$released" != 0 ]; then
+            IFS=. read -r major minor patch <<< "$version"
+            new="$major.$minor.$((patch + 1))"
+            note="Rebuilt for Horizon's ${tag%-*} ($sha). No other change."
+          fi
+          {
+            echo "go=true"
+            echo "first=$([ "$released" = 0 ] && echo true || echo false)"
+            echo "sha=$sha"
+            echo "old=$version"
+            echo "version=$new"
+            echo "file=$ID-$new.hmod"
+            echo "note=$note"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build cargo-horizon-mod from that Nightly
+        if: steps.plan.outputs.go == 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/horizon" && cd "$RUNNER_TEMP/horizon"
+          git init -q && git fetch -q --depth=1 https://github.com/horizon-rust/horizon "${{ steps.plan.outputs.sha }}"
+          git checkout -q FETCH_HEAD
+          cargo build --release -p cargo-horizon-mod
+          cp target/release/cargo-horizon-mod ~/.cargo/bin/
+
+      - name: Build, test and check the mod
+        if: steps.plan.outputs.go == 'true'
+        run: |
+          cd "$ID"
+          sed -i 's/^sdk = ".*"/sdk = "${{ steps.plan.outputs.sha }}"/' Cargo.toml
+          sed -i 's/^version = "${{ steps.plan.outputs.old }}"/version = "${{ steps.plan.outputs.version }}"/' Cargo.toml horizon-mod.toml
+          rustup target add wasm32-unknown-unknown
+          # --wasm compiles mod.wasm; plain build only packs a mod.wasm already there.
+          cargo horizon-mod build --wasm
+          cargo test
+          cargo horizon-mod check
+          cargo horizon-mod check "target/horizon-mod/$ID.hmod"
+          cp "target/horizon-mod/$ID.hmod" "../${{ steps.plan.outputs.file }}"
+
+      - name: Sign
+        if: steps.plan.outputs.go == 'true'
+        env:
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq minisign
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_KEY" > "$key"
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "${{ steps.plan.outputs.file }}"
+          rm -f "$key"
+          minisign -V -P "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55" -m "${{ steps.plan.outputs.file }}"
+
+      - name: Commit and release
+        if: steps.plan.outputs.go == 'true'
+        run: |
+          v="${{ steps.plan.outputs.version }}"
+          file="${{ steps.plan.outputs.file }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$ID/Cargo.toml" "$ID/Cargo.lock" "$ID/horizon-mod.toml"
+          git diff --cached --quiet || git commit -q -m "$ID $v: ${{ steps.plan.outputs.note }}"
+          # Someone may have pushed meanwhile.
+          git pull -q --rebase origin papillon
+          git push origin HEAD:papillon
+          gh release create "$ID-$v" "$file" "$file.minisig" --target papillon --latest=false \
+            --title "${{ matrix.name }} $v" --notes "${{ steps.plan.outputs.note }}"
+
+      - name: Push the registry entry to the fork
+        if: steps.plan.outputs.go == 'true'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          v="${{ steps.plan.outputs.version }}"
+          file="${{ steps.plan.outputs.file }}"
+          branch="${ID//_/-}-$v"
+          work="$PWD"
+          git clone -q --depth=20 https://github.com/horizon-rust/horizon-mods "$RUNNER_TEMP/registry"
+          cd "$RUNNER_TEMP/registry"
+          git checkout -q -b "$branch"
+          verb=Update
+          if [ ! -e "mods/$ID.toml" ]; then
+            verb=Add
+            cp "$work/registry/$ID.toml" "mods/$ID.toml"
+            mkdir -p icons
+            cp "$work/$ID/icon.png" "icons/$ID.png"
+          fi
+          python3 "$work/tools/registry_entry.py" "mods/$ID.toml" "$v" "$file" \
+            "$(sha256sum "$work/$file" | cut -d' ' -f1)" "$work/$file.minisig" "${{ steps.plan.outputs.note }}" \
+            "$(jq -er .minecraft.version "$RUNNER_TEMP/horizon/research-lock.json")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "mods/$ID.toml" "icons/$ID.png"
+          git commit -q -m "$verb $ID $v"
+          git push -q "https://x-access-token:$REGISTRY_TOKEN@github.com/fluxxy33/horizon-mods" "$branch"
+          url=$(python3 "$work/tools/registry_pr.py" "$ID" "$verb" "$v" "$file" "$branch" "${{ steps.plan.outputs.note }}")
+          echo "### ${{ matrix.name }}: [open the registry pull request]($url)" >> "$GITHUB_STEP_SUMMARY"
