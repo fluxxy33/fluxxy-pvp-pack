@@ -13,11 +13,11 @@ TOOLS = Path(__file__).resolve().parent
 N, SCALE = 120, 4
 INK, BLUE, SKY = (8, 14, 40), (55, 150, 250), (120, 210, 255)
 SKULL = [
-    "......########......", "....##wwwwwwoo##....", "...#wwwwwwwooooo#...", "..#wwwwwwwoooooos#..",
-    ".#wwwwwwwoooooooss#.", ".#wwwwwwooooooooss#.", "#wwwwwooooooooooosss"[:19] + "#", "#wwo####oooo####sss#",
-    "#wo######oo######ss#", "#wo##ee##oo##ee##ss#", "#wo##eE##oo##eE##ss#", "#ooo####o##o####sss#",
-    ".#oooooo####oooosss#"[:18] + "#.", "..##ooooo##ooooss##.", "....#ooooooooos#....", "....#o#oo#oo#os#....",
-    "....#o#oo#oo#os#....", ".....#s#ss#ss##.....", "......########......",
+    ".....##########.....", "...##wwwwwwoooo##...", "..#wwwwwwwoooooos#..", ".#wwwwwwooooooooss#.",
+    ".#wwwwwoooooooooss#.", ".#wwwwooooooooooss#.", ".#wwoooooooooooosss#"[:18] + "#.", ".#o##oooooooooo##s#.",
+    ".#o####oooooo####s#.", ".#o##eE##oo##eE##s#.", ".#oo#ee##oo##ee#ss#.", "..#oo###o##o###ss#..",
+    "...##ooo####oos##...", "....#ooooooooss#....", "....#w#wo#wo#ws#....", "....#w#wo#wo#ws#....",
+    "....############....", "....#o#oo#oo#os#....", ".....#oooooooss#....", "......#########.....",
 ]
 BONE = {
     "#": INK, "w": (250, 252, 255), "o": (222, 230, 242), "s": (164, 180, 210), "e": (90, 200, 255),
@@ -71,7 +71,6 @@ def compass():
 GOLD = [(96, 54, 22), (150, 92, 30), (206, 138, 42), (244, 188, 72), (255, 226, 130), (255, 246, 200)]
 STEEL = [(62, 82, 132), (104, 134, 186), (152, 186, 226), (200, 226, 248), (236, 247, 255), (255, 255, 255)]
 PAPER = [(168, 150, 130), (204, 188, 160), (228, 214, 186), (244, 234, 210), (252, 246, 228), (255, 252, 240)]
-IVORY = [(96, 104, 142), (146, 156, 190), (190, 200, 222), (220, 228, 240), (240, 245, 251), (255, 255, 255)]
 RED = [(110, 22, 40), (160, 34, 48), (206, 52, 58), (240, 84, 76), (255, 132, 112), (255, 190, 170)]
 GRIP = [(40, 24, 38), (66, 38, 50), (96, 56, 62), (128, 80, 78), (160, 108, 96), (190, 140, 120)]
 
@@ -178,48 +177,100 @@ def big_sword(flip=False):
     return rimmed(cells)
 
 
+BONES = [
+    (44, 48, 88), (78, 86, 130), (118, 128, 168), (158, 170, 200), (194, 205, 224), (222, 230, 241), (242, 247, 252),
+    (255, 255, 255),
+]
+# The skull's outline: how far it goes from its middle, by height.
+OUTLINE = [
+    (2, 15), (3, 21), (5, 28), (9, 35), (14, 41), (20, 46), (28, 50), (37, 51), (45, 51), (52, 49), (58, 46), (63, 44),
+    (67, 45), (71, 47), (76, 47), (80, 44), (84, 39), (88, 35), (94, 34), (102, 33), (107, 31), (112, 26), (116, 19), (118, 14),
+]
+
+
+def along_line(points, at):
+    for (a, one), (b, two) in zip(points, points[1:]):
+        if a <= at <= b:
+            return one + (two - one) * (at - a) / (b - a)
+    return 0
+
+
+def spot(dx, y, cx, cy, rx, ry):
+    """1 in the middle of an oval, fading to 0 at its edge."""
+    return max(0.0, 1 - math.hypot((dx - cx) / rx, (y - cy) / ry))
+
+
 def big_skull():
     cells = {}
     mid = 59.5
     for x in range(N):
-        for y in range(4, 117):
-            dx = abs(x - mid)
-            dome = (dx / 55) ** 2.2 + (abs(y - 50) / 46) ** 2.2
-            cheek = (dx / 44) ** 3 + (abs(y - 76) / 24) ** 3
-            jaw = dx < 29 - max(0, y - 108) * 0.7 and 84 < y < 115
-            if not (dome < 1 or cheek < 1 or jaw):
+        for y in range(2, 119):
+            side, dx = x - mid, abs(x - mid)
+            wide = along_line(OUTLINE, y)
+            if dx > wide:
                 continue
-            light = 1.0 - 0.45 * (math.hypot(x - 40, y - 26) / 78) ** 1.6
-            if dome >= 1 and not jaw:
-                light -= 0.12
-            if jaw and y > 92:
-                light -= 0.06
-            colour = shade(IVORY, light, x, y)
-            # Eyes: dark holes with a cold light in them.
-            ex, ey = dx - 27, y - 79
-            eye = (abs(ex) / 13.5) ** 2.4 + (abs(ey + ex * 0.14) / 10.5) ** 2.4
-            if eye < 1.32:
-                colour = IVORY[1]
-            if eye < 1:
-                glow = math.hypot(ex + 1, ey - 0.5)
-                colour = INK if glow > 7.4 else (16, 48, 124) if glow > 5.6 else BLUE if glow > 3.8 else SKY
-                colour = (240, 250, 255) if glow < 2 else colour
-            nose = 82 < y < 95 and dx < (y - 81) * 0.52 and not (y > 91 and dx < 1.4)
+            # A ball lit from the upper left, then what stands out of it and what sinks in.
+            across, down = side / wide, (y - 40) / 72
+            light = 0.86 - 0.22 * across - 0.3 * abs(across) ** 3 - 0.16 * down - 0.22 * max(0, -down * 2.2) ** 4
+            light += 0.34 * spot(side, y, -22, 22, 24, 15)
+            light -= 0.5 * spot(dx, y, 46, 60, 11, 14)
+            light += 0.42 * spot(dx, y, 25, 58, 20, 6)
+            light += 0.4 * spot(dx, y, 38, 81, 12, 5)
+            light -= 0.5 * spot(dx, y, 32, 93, 8, 15)
+            light -= 0.3 * spot(dx, y, 5, 71, 4, 7)
+            light += 0.3 * spot(dx, y, 0, 113, 13, 6)
+            step = light * (len(BONES) - 1) + (0.14 if (x + y) % 2 else -0.14)
+            colour = BONES[max(1, min(len(BONES) - 1, round(step)))]
+
+            # Sockets, cut by a brow that comes down to the nose.
+            ex, ey = dx - 25, y - 71
+            brow = 70.5 - 0.5 * (ex + 14) + 0.008 * (ex + 14) ** 2
+            hole = (abs(ex) / 15) ** 2.3 + (abs(ey - ex * 0.1) / 11.5) ** 2.3
+            if hole < 1.25 and y > brow - 2:
+                colour = BONES[1] if y < brow + 3 or hole < 1.12 else BONES[2]
+            if hole < 1 and y > brow:
+                glow = math.hypot(ex + 1, (ey - 2) * 1.15)
+                colour = (
+                    (244, 252, 255) if glow < 1.7 else SKY if glow < 3.1 else BLUE if glow < 4.6
+                    else (24, 78, 186) if glow < 6.1 else (16, 36, 100) if glow < 8 else INK
+                )
+            # The nose: a heart upside down.
+            nose = 78 <= y <= 91 and 0.8 * (y > 86) <= dx < min(1.4 + (y - 78) * 0.62, 6.4 - max(0, y - 88) * 1.3)
             if nose:
                 colour = INK
-            # Teeth.
-            if 98 < y < 115 and jaw:
-                if dx % 8 < 1 and y > 100 or y in (99, 100):
-                    colour = INK if y > 100 else IVORY[1]
-                elif dx % 8 > 6.5 or y > 112:
-                    colour = IVORY[2]
-                else:
-                    colour = IVORY[5] if y < 107 else IVORY[4]
+            elif 77 <= y <= 92 and dx < min(2.8 + (y - 78) * 0.62, 7.8):
+                colour = BONES[3] if side < 0 else BONES[2]
+
+            # The jaws: two rows of teeth, dark behind them.
+            if 95 <= y <= 110 and dx < 25 - max(0, y - 104) * 0.5:
+                tooth = [0, 6.5, 12.5, 18, 22.5]
+                at = max(i for i, edge in enumerate(tooth) if dx >= edge)
+                left, right = tooth[at], (tooth + [30])[at + 1]
+                upper = y < 103
+                long = 7.6 - at * 0.7 + (1.4 if at == 2 and upper else 0)
+                deep = y - 95 if upper else 110 - y
+                corner = min(dx - left, right - dx)
+                inside = at < 4 and corner > 0.6 and deep < long - (1.2 if corner < 1.4 else 0)
+                colour = INK
+                if inside:
+                    colour = BONES[7 if deep > 2 else 5]
+                    if (corner < 1.7 and (dx > (left + right) / 2) == (side > 0)) or at == 3:
+                        colour = BONES[5 if deep > 2 else 4]
+            elif y in (93, 94, 111) and dx < 21:
+                # The roots.
+                colour = BONES[3] if dx % 6 < 1.6 else colour
             cells[x, y] = colour
-    # A crack down each side of the dome.
-    for x, y in [(12, 48), (13, 49), (14, 50), (14, 51), (15, 52), (16, 53), (16, 54), (15, 55), (16, 56), (17, 57), (17, 58),
-                 (18, 59), (17, 53), (18, 52), (104, 40), (103, 41), (102, 42), (102, 43), (101, 44), (102, 45), (101, 46)]:
-        cells[x, y] = IVORY[0]
+    # Cracks, lit on their lower side.
+    for crack in [
+        [(16, 24), (18, 27), (17, 30), (20, 33), (19, 37), (22, 40), (21, 44)], [(20, 33), (24, 34), (25, 37)],
+        [(101, 34), (99, 37), (101, 40), (98, 43), (99, 47)], [(98, 43), (95, 44)],
+    ]:
+        for (ax, ay), (bx, by) in zip(crack, crack[1:]):
+            for i in range(9):
+                x, y = round(ax + (bx - ax) * i / 8), round(ay + (by - ay) * i / 8)
+                cells[x, y] = BONES[1]
+                if cells.get((x + 1, y)) != BONES[1]:
+                    cells[x + 1, y] = BONES[7]
     return rimmed(cells)
 
 
@@ -250,7 +301,7 @@ def main():
     for mod, back, sign, at, middle in [
         ("compass", big_compass(), compass(), (28, 30), False),
         ("combat", crossed, sword(), (28, 30), True),
-        ("kill", big_skull(), skull(), (28, 8), False),
+        ("kill", big_skull(), skull(), (28, 5), False),
     ]:
         icon(back, sign, at, middle).save(TOOLS.parent / f"papillon_{mod}" / "icon.png", optimize=True)
 
