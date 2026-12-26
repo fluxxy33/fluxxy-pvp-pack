@@ -274,6 +274,90 @@ def big_skull():
     return rimmed(cells)
 
 
+WOOD = [(58, 34, 24), (92, 56, 34), (132, 84, 48), (172, 116, 66), (208, 152, 92), (236, 190, 130)]
+
+
+def plane():
+    """From above, flying to the upper right."""
+    cells = {}
+    for x in range(26):
+        for y in range(26):
+            along, off = (x - y) / 2 ** 0.5, (x + y - 25) / 2 ** 0.5
+            side = abs(off)
+            if side < 14 and 1 < along < 7.5 - side * 0.12:
+                cells[x, y] = GOLD[4] if side > 11.5 else RED[4 if along > 5 else 3]
+            elif side < 6 and -13 < along < -9:
+                cells[x, y] = RED[3]
+            elif side < 5.5 and 12.6 < along < 14.2:
+                cells[x, y] = WOOD[4]
+            if side < 2.6 - max(0, -along) * 0.1 and -14 < along < 12.6:
+                cells[x, y] = STEEL[4 if off < 0 else 2] if along > 7.5 or along < 1 else SKY
+    return outlined(cells)
+
+
+def big_plane():
+    """A biplane head on: the butterfly sits where its engine is."""
+    cells = {}
+
+    def bar(x0, y0, x1, y1, ramp, low=0.25, high=0.95):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                cells[x, y] = shade(ramp, high - (high - low) * (y - y0) / max(1, y1 - y0), x, y)
+
+    # The wheels and their legs.
+    for side in (-1, 1):
+        for i in range(17):
+            for j in range(4):
+                cells[round(59.5 + side * (13 + i)) + j - 2, 88 + i] = STEEL[2 if j < 2 else 1]
+        cx = 59.5 + side * 32
+        for x in range(N):
+            for y in range(92, N):
+                far = math.hypot((x - cx) * 1.7, y - 105.5)
+                if far < 12:
+                    cells[x, y] = shade(STEEL, 0.9 - far * 0.09, x, y) if far < 5 else (30, 32, 48) if far < 10 else (56, 60, 84)
+    # Struts, crossed wires behind them.
+    for left in (14, 96):
+        for i in range(58):
+            for x in (left + i * 9 // 57, left + 9 - i * 9 // 57):
+                cells[x, 24 + i] = STEEL[1]
+    for x in (12, 24, 92, 104):
+        bar(x, 22, x + 3, 82, WOOD, 0.45, 0.75)
+    # The wings: rounded ends, ribs, a gold edge.
+    for x0, x1, y0, y1 in [(2, 117, 10, 25), (6, 113, 76, 90)]:
+        bar(x0, y0, x1, y1, RED)
+        for x in range(x0, x1 + 1):
+            end = min(x - x0, x1 - x)
+            for y in range(y0, y1 + 1):
+                edge = min(y - y0, y1 - y)
+                if end < 6 and math.hypot(6 - end, max(0, 6 - edge)) > 7.4:
+                    del cells[x, y]
+                elif y > y1 - 4:
+                    cells[x, y] = shade(GOLD, 0.85 - (y1 - y) * 0.1, x, y)
+                elif (x - x0) % 10 == 5:
+                    cells[x, y] = RED[1]
+    # The hull and its cowl's steel ring.
+    for x in range(N):
+        for y in range(N):
+            far = math.hypot(x - 59.5, (y - 56) * 0.95)
+            if far < 38:
+                lit = -(x - 59.5 + y - 56) / 60
+                cells[x, y] = (
+                    shade(STEEL, 0.5 + lit * 0.32, x, y) if far > 31 else INK if far > 29.6
+                    else shade(PAPER, 0.95 - 0.5 * (far / 30) ** 4 + lit * 0.12, x, y)
+                )
+    # The propeller.
+    a = math.radians(35)
+    blade = {}
+    for x in range(N):
+        for y in range(N):
+            dx, dy = x - 59.5, y - 56
+            along, off = dx * math.cos(a) - dy * math.sin(a), dx * math.sin(a) + dy * math.cos(a)
+            if abs(along) < 57 and abs(off) < 3 + 3.4 * math.sin(min(1, abs(along) / 57) * math.pi) ** 0.7:
+                blade[x, y] = GOLD[3] if abs(along) > 50 else shade(WOOD, 0.62 - off * 0.07, x, y)
+    edge = {(x + i, y + j) for x, y in blade for i, j in [(1, 0), (-1, 0), (0, 1), (0, -1)]}
+    return rimmed(cells | dict.fromkeys(edge, INK) | blade)
+
+
 def icon(back, sign, at, middle=False):
     img = Image.new("RGBA", (N, N))
     px = img.load()
@@ -301,6 +385,7 @@ def main():
     for mod, back, sign, at, middle in [
         ("compass", big_compass(), compass(), (28, 30), False),
         ("combat", crossed, sword(), (28, 30), True),
+        ("aircraft", big_plane(), plane(), (28, 30), False),
         ("kill", big_skull(), skull(), (28, 5), False),
     ]:
         icon(back, sign, at, middle).save(TOOLS.parent / f"papillon_{mod}" / "icon.png", optimize=True)

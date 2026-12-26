@@ -1,0 +1,10 @@
+{
+  "papillon_aircraft.item": "Biplan Papillon",
+  "papillon_aircraft.message.room": "Pas assez de place pour le biplan ici",
+  "papillon_aircraft.message.controls": "%s accélérer, %s ralentir, regarde où aller, %s descendre",
+  "papillon_aircraft.setting.engine": "Son du moteur",
+  "papillon_aircraft.setting.engine.tooltip": "Le ronronnement des avions en vol",
+  "papillon_aircraft.setting.discord": "Discord Papillon",
+  "papillon_aircraft.setting.discord.open": "Ouvrir",
+  "papillon_aircraft.setting.discord.tooltip": "Ouvre le Discord des mods Papillon dans ton navigateur"
+}

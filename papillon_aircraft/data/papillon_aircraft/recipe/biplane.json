@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    "IFI",
+    "PPP"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {}
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item",
+        "fallback": "Papillon Biplane",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:biplane"
+    }
+  }
+}

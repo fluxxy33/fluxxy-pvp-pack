@@ -1,0 +1,10 @@
+{
+  "papillon_aircraft.item": "Papillon Biplane",
+  "papillon_aircraft.message.room": "Not enough room for the biplane here",
+  "papillon_aircraft.message.controls": "%s faster, %s slower, look to steer, %s to get off",
+  "papillon_aircraft.setting.engine": "Engine sound",
+  "papillon_aircraft.setting.engine.tooltip": "The hum of the planes in flight",
+  "papillon_aircraft.setting.discord": "Papillon Discord",
+  "papillon_aircraft.setting.discord.open": "Open",
+  "papillon_aircraft.setting.discord.tooltip": "Opens the Papillon mods' Discord in your browser"
+}
