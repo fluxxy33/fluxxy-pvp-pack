@@ -1,6 +1,7 @@
 # Publishes the Papillon mods (papillon_compass, papillon_combat, papillon_kill) and rebuilds them for each new
 # Horizon Nightly: signs the .hmod, publishes a GitHub release and pushes the registry entry to the
-# horizon-mods fork. The first release of a mod only comes from a run started by hand.
+# horizon-mods fork. A version of my own (raise it in Cargo.toml and horizon-mod.toml, and say what is new in
+# changelog/ID.txt) only comes from a run started by hand.
 # The mods live on the papillon branch: the PvP pack can't be packed with other mods' code beside it.
 # Secrets: those of nightly-rebuild.yml.
 name: papillon
@@ -49,9 +50,9 @@ jobs:
           tag=${line##*/}
           current=$(sed -n 's/^sdk = "\(.*\)"/\1/p' "$ID/Cargo.toml")
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ID/horizon-mod.toml")
-          released=$(gh release list --limit 200 --json tagName --jq "[.[].tagName | select(startswith(\"$ID-\"))] | length")
+          released=$(gh release list --limit 200 --json tagName --jq "[.[].tagName | select(. == \"$ID-$version\")] | length")
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://dl.playhorizon.dev/sdk-$sha/SHA256SUMS")
-          echo "newest: $tag ($sha, SDK HTTP $code), $ID $version is on $current, $released releases"
+          echo "newest: $tag ($sha, SDK HTTP $code), $ID $version is on $current, released: $released"
           if [ "$code" != 200 ] || { [ "$released" != 0 ] && [ "$sha" = "$current" ]; } \
             || { [ "$released" = 0 ] && [ "$GITHUB_EVENT_NAME" = schedule ]; }; then
             echo "Nothing to do."
@@ -59,7 +60,7 @@ jobs:
             exit 0
           fi
           new=$version
-          note="First release, for Horizon's ${tag%-*} ($sha)."
+          note=$(cat "changelog/$ID.txt")
           if [ "$released" != 0 ]; then
             IFS=. read -r major minor patch <<< "$version"
             new="$major.$minor.$((patch + 1))"
@@ -67,7 +68,6 @@ jobs:
           fi
           {
             echo "go=true"
-            echo "first=$([ "$released" = 0 ] && echo true || echo false)"
             echo "sha=$sha"
             echo "old=$version"
             echo "version=$new"
@@ -139,12 +139,12 @@ jobs:
           cd "$RUNNER_TEMP/registry"
           git checkout -q -b "$branch"
           verb=Update
-          if [ ! -e "mods/$ID.toml" ]; then
-            verb=Add
-            cp "$work/registry/$ID.toml" "mods/$ID.toml"
-            mkdir -p icons
-            cp "$work/$ID/icon.png" "icons/$ID.png"
-          fi
+          [ -e "mods/$ID.toml" ] || verb=Add
+          # The page's text is ours, the versions listed under it stay.
+          versions=$(sed -n '/^\[\[versions\]\]/,$p' "mods/$ID.toml" 2>/dev/null || true)
+          { cat "$work/registry/$ID.toml"; echo "$versions"; } > "mods/$ID.toml"
+          mkdir -p icons
+          cp "$work/$ID/icon.png" "icons/$ID.png"
           python3 "$work/tools/registry_entry.py" "mods/$ID.toml" "$v" "$file" \
             "$(sha256sum "$work/$file" | cut -d' ' -f1)" "$work/$file.minisig" "${{ steps.plan.outputs.note }}" \
             "$(jq -er .minecraft.version "$RUNNER_TEMP/horizon/research-lock.json")"
