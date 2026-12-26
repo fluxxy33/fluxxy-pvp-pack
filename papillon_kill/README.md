@@ -1,7 +1,7 @@
 # Papillon Kill Animations
 
-A Horizon mod (WebAssembly): kill a player, and their body plays one of **28 animations**, at random and never the same
-twice in a row.
+A Horizon mod (WebAssembly): kill a player, and their body plays one of **44 animations**, at random and never the same
+twice in a row, each with its own sounds and effects. When you die, so does yours.
 
 | | | | |
 |---|---|---|---|
@@ -12,11 +12,21 @@ twice in a row.
 | 5 Pancake | 12 Puppet | 19 Timber | 26 Glitch |
 | 6 Balloon | 13 Helicopter | 20 Shrink | 27 Voodoo |
 | 7 Knees | 14 Head spin | 21 Superman | 28 Dragged under |
+| 29 Fireworks | 33 Worm | 37 Bouncy ball | 41 Spinning top |
+| 30 Black hole | 34 Floss | 38 Frozen | 42 Salute |
+| 31 Meteor | 35 Ballerina | 39 Swimmer | 43 Lightning |
+| 32 Moonwalk | 36 Zombie | 40 Possessed | 44 Jumping jacks |
 
 **See them without a fight**: press F5 and type `/papillonkill` for the next one on your own body, or `/papillonkill 12`
 for one by its number.
 
 - It is your kill when the player dies within 5 seconds of your last hit, by hand or by arrow.
+- **Explosions count**: an end crystal you hit, or a respawn anchor or bed you click, within a second of it. Servers often
+  don't say whose explosion it was, so near one of yours the death is taken as yours.
+- **Your own death**: the view goes behind you to show it, and comes back when you respawn.
+- **Sounds and particles are the game's own**, played for you alone.
+- **Options > Mods > Papillon Kill Animations > Config** turns off your own death, the sounds or the effects, and has the
+  Discord link.
 - The body keeps its skin, armour and items. The game removes it after a second: a glowing violet shape of it then ends
   the animation, which lasts a second and a half.
 - Many PvP servers show no death and take the loser away at once. A player gone within a second of your hit counts as

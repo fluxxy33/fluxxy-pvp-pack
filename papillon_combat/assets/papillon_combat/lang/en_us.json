@@ -1,6 +1,9 @@
 {
   "papillon_combat.setting.body": "Body animations",
   "papillon_combat.setting.body.tooltip": "Players swing with their arms, chest and legs, seen from outside",
-  "papillon_combat.setting.hand": "First-person animations",
-  "papillon_combat.setting.hand.tooltip": "Your weapon follows each swing of the combo in your own view"
+  "papillon_combat.setting.hand": "First-person effect",
+  "papillon_combat.setting.hand.tooltip": "Your weapon follows each swing in your own view. Off: the game's own hand",
+  "papillon_combat.setting.discord": "Discord",
+  "papillon_combat.setting.discord.tooltip": "Papillon mods' Discord: discord.com/invite/K5HhUzF38W",
+  "papillon_combat.setting.discord.open": "Open"
 }

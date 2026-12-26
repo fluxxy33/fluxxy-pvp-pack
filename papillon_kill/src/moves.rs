@@ -73,13 +73,70 @@ pub enum Move {
     Glitch,
     Voodoo,
     Dragged,
+    Fireworks,
+    BlackHole,
+    Meteor,
+    Moonwalk,
+    Worm,
+    Floss,
+    Ballerina,
+    Zombie,
+    Bouncy,
+    Frozen,
+    Swim,
+    Possessed,
+    SpinningTop,
+    Salute,
+    Thunder,
+    JumpingJacks,
 }
 
 use Move::*;
-pub const ALL: [Move; 28] = [
-    Backflip, Frontflip, Tornado, Rocket, Pancake, Balloon, Knees, Disco, Angel, Shutdown,
-    Cartwheel, Puppet, Helicopter, Headspin, Drill, Lotus, Butterfly, Dab, Timber, Shrink,
-    Superman, Shock, Ragdoll, Matrix, Melt, Glitch, Voodoo, Dragged,
+pub const ALL: [Move; 44] = [
+    Backflip,
+    Frontflip,
+    Tornado,
+    Rocket,
+    Pancake,
+    Balloon,
+    Knees,
+    Disco,
+    Angel,
+    Shutdown,
+    Cartwheel,
+    Puppet,
+    Helicopter,
+    Headspin,
+    Drill,
+    Lotus,
+    Butterfly,
+    Dab,
+    Timber,
+    Shrink,
+    Superman,
+    Shock,
+    Ragdoll,
+    Matrix,
+    Melt,
+    Glitch,
+    Voodoo,
+    Dragged,
+    Fireworks,
+    BlackHole,
+    Meteor,
+    Moonwalk,
+    Worm,
+    Floss,
+    Ballerina,
+    Zombie,
+    Bouncy,
+    Frozen,
+    Swim,
+    Possessed,
+    SpinningTop,
+    Salute,
+    Thunder,
+    JumpingJacks,
 ];
 
 /// From 0 at `from` to 1 at `to`, eased at both ends.
@@ -442,6 +499,233 @@ pub fn pose(play: Move, t: f32) -> Pose {
                 limb((165.0 + 20.0 * grab) * raised, 12.0 * raised, 25.0 * raised),
                 limb((165.0 - 20.0 * grab) * raised, 12.0 * raised, 25.0 * raised),
             ];
+        }
+        Fireworks => {
+            let off = ease(t, 0.12, 0.58);
+            let tuck = ease(t, 0.02, 0.2);
+            p.up = 72.0 * off * off;
+            p.turn[1] = 1080.0 * off * off;
+            p.head[0] = -30.0 * tuck;
+            p.arms = [limb(170.0 * tuck, 6.0 * tuck, 0.0); 2];
+            p.size = [(1.0 + 0.4 * hop(t, 0.5, 0.62)) * (1.0 - 0.98 * ease(t, 0.56, 0.63)); 3];
+        }
+        BlackHole => {
+            // Drawn out as it is swallowed.
+            let (lift, gone) = (ease(t, 0.0, 0.25), ease(t, 0.25, 0.75));
+            let left = 1.0 - 0.98 * gone;
+            p.up = 18.0 * lift + 14.0 * gone;
+            p.turn = [540.0 * gone * gone, 1080.0 * gone * gone, 0.0];
+            p.size = [left, left * (1.0 + 0.7 * hop(t, 0.25, 0.75)), left];
+            p.bow = -25.0 * lift;
+            p.arms = [limb(-30.0 * lift, 60.0 * lift, 20.0 * lift); 2];
+            p.legs = [
+                limb(-20.0 * lift, 12.0 * lift, 50.0 * lift),
+                limb(-35.0 * lift, 8.0 * lift, 25.0 * lift),
+            ];
+        }
+        Meteor => {
+            // Up and up, then down like a stone.
+            let (rise, drop) = (ease(t, 0.03, 0.4), fall(t, 0.4, 0.56));
+            let tuck = ease(t, 0.05, 0.25) * (1.0 - ease(t, 0.42, 0.56));
+            p.up = 72.0 * rise * (1.0 - drop);
+            p.turn[0] = 450.0 * ease(t, 0.1, 0.56);
+            let flat = hop(t, 0.56, 0.7);
+            p.size = [1.0 + 0.25 * flat, 1.0 + 0.1 * flat, 1.0 - 0.5 * flat];
+            p.arms = [limb(80.0 * tuck, 70.0 * ease(t, 0.42, 0.56), 90.0 * tuck); 2];
+            p.legs = [limb(100.0 * tuck, 25.0 * ease(t, 0.42, 0.56), 120.0 * tuck); 2];
+        }
+        Moonwalk => {
+            let (on, flop) = (ease(t, 0.0, 0.08), fall(t, 0.62, 0.78));
+            let step = wave(t, 4.0) * on * (1.0 - flop).clamp(0.0, 1.0);
+            p.slide[1] = 46.0 * ease(t, 0.05, 0.62);
+            p.turn[0] = 10.0 * on - 100.0 * flop;
+            p.head = [18.0 * on * (1.0 - flop), 0.0, 0.0];
+            // One foot slides flat, the other is up on its toes.
+            p.legs = [
+                limb(28.0 * step, 0.0, 45.0 * (-step).max(0.0)),
+                limb(-28.0 * step, 0.0, 45.0 * step.max(0.0)),
+            ];
+            p.arms = [
+                limb(-30.0 * step, 8.0, 25.0 * on),
+                limb(30.0 * step, 8.0, 25.0 * on),
+            ];
+        }
+        Worm => {
+            // Flat on its front, a wave running from the arms to the feet.
+            let (down, on) = (
+                fall(t, 0.02, 0.16),
+                ease(t, 0.14, 0.24) * (1.0 - ease(t, 0.8, 0.92)),
+            );
+            let ripple = |lag: f32| wave(t - lag, 3.5) * on;
+            p.turn[0] = 90.0 * down;
+            p.slide[1] = -34.0 * ease(t, 0.16, 0.9);
+            p.bow = 38.0 * ripple(0.0);
+            p.head[0] = -35.0 * on + 20.0 * ripple(-0.04);
+            p.arms = [limb(60.0 * on + 35.0 * ripple(-0.05), 20.0 * down, 40.0 * on); 2];
+            p.legs = [limb(-24.0 * ripple(0.08), 4.0, 26.0 * on + 24.0 * ripple(0.14)); 2];
+        }
+        Floss => {
+            let (on, flop) = (ease(t, 0.0, 0.08), fall(t, 0.62, 0.78));
+            let up = (1.0 - flop).clamp(0.0, 1.0);
+            let beat = wave(t, 5.0) * on * up;
+            // Both arms to one side, in front then behind; the hips to the other.
+            let front = 28.0 * wave(t, 2.5) * on * up;
+            p.slide[0] = 3.0 * beat;
+            p.turn = [0.0, 0.0, 7.0 * beat + 90.0 * flop];
+            p.head[2] = -8.0 * beat;
+            p.arms = [
+                limb(front, -48.0 * beat, 0.0),
+                limb(front, 48.0 * beat, 0.0),
+            ];
+            p.legs = [
+                limb(10.0 * on * up, 8.0 + 8.0 * beat, 20.0 * on * up),
+                limb(10.0 * on * up, 8.0 - 8.0 * beat, 20.0 * on * up),
+            ];
+            p.legs = p.legs.map(|leg| limb(leg.forward, leg.out * on, leg.bend));
+        }
+        Ballerina => {
+            let (pose, flop) = (ease(t, 0.02, 0.14), fall(t, 0.66, 0.82));
+            let up = pose * (1.0 - ease(t, 0.62, 0.74));
+            p.up = 4.0 * up;
+            p.turn = [90.0 * flop, 1440.0 * ease(t, 0.08, 0.62), 0.0];
+            p.head[0] = -15.0 * up;
+            p.arms = [limb(0.0, 150.0 * up + 20.0 * flop, -50.0 * up); 2];
+            p.legs = [limb(0.0, 0.0, 0.0), limb(40.0 * up, 45.0 * up, 110.0 * up)];
+        }
+        Zombie => {
+            let (risen, flop) = (ease(t, 0.0, 0.12), fall(t, 0.62, 0.78));
+            let up = risen * (1.0 - flop).clamp(0.0, 1.0);
+            let step = wave(t, 3.0) * up;
+            p.slide[1] = -30.0 * ease(t, 0.06, 0.62);
+            p.turn = [6.0 * up + 90.0 * flop, 0.0, 9.0 * step];
+            p.head = [10.0 * up, 12.0 * step, 25.0 * up];
+            p.arms = [
+                limb((90.0 + 8.0 * step) * up + 175.0 * flop, 2.0, 0.0),
+                limb((78.0 - 8.0 * step) * up + 160.0 * flop, 2.0, 12.0 * up),
+            ];
+            // One leg drags.
+            p.legs = [
+                limb(32.0 * step, 0.0, 12.0 * up),
+                limb(-16.0 * step, 6.0 * up, 0.0),
+            ];
+        }
+        Bouncy => {
+            let ball = ease(t, 0.0, 0.12) * (1.0 - ease(t, 0.76, 0.92));
+            let hops = [
+                (0.1, 0.34, 46.0),
+                (0.34, 0.54, 26.0),
+                (0.54, 0.68, 12.0),
+                (0.68, 0.77, 4.0),
+            ];
+            p.up = hops
+                .iter()
+                .map(|(from, to, high)| high * hop(t, *from, *to))
+                .sum();
+            let squash: f32 = [0.34, 0.54, 0.68]
+                .iter()
+                .map(|at| hop(t, at - 0.035, at + 0.035))
+                .sum();
+            p.size = [1.0 + 0.3 * squash, 1.0 - 0.4 * squash, 1.0 + 0.3 * squash];
+            p.slide[1] = -34.0 * ease(t, 0.1, 0.8);
+            p.turn[0] = 90.0 * ease(t, 0.74, 0.92);
+            p.bow = 45.0 * ball;
+            p.head[0] = 35.0 * ball;
+            p.arms = [limb(70.0 * ball, 8.0, 95.0 * ball); 2];
+            p.legs = [limb(115.0 * ball, 2.0, 140.0 * ball); 2];
+            p.arms[1].out = 14.0;
+        }
+        Frozen => {
+            // Caught mid-flinch, shivering, then in a thousand pieces.
+            let (caught, burst) = (ease(t, 0.0, 0.08), ease(t, 0.6, 0.66));
+            let shiver = wave(t, 22.0) * ease(t, 0.35, 0.6);
+            p.slide[0] = 0.7 * shiver;
+            p.turn = [-8.0 * caught, 0.0, 1.5 * shiver];
+            p.head = [-10.0 * caught, 30.0 * caught, 0.0];
+            p.arms = [
+                limb(100.0 * caught, 10.0 * caught, 70.0 * caught),
+                limb(60.0 * caught, 45.0 * caught, 40.0 * caught),
+            ];
+            p.legs = [
+                limb(-15.0 * caught, 6.0 * caught, 20.0 * caught),
+                limb(35.0 * caught, 0.0, 45.0 * caught),
+            ];
+            p.size = [1.0 - 0.98 * burst; 3];
+        }
+        Swim => {
+            let (level, sink) = (ease(t, 0.02, 0.16), fall(t, 0.74, 0.92));
+            let on = level * (1.0 - sink).clamp(0.0, 1.0);
+            let kick = 22.0 * wave(t, 6.0) * on;
+            let stroke = 1080.0 * ease(t, 0.06, 0.78);
+            p.up = 24.0 * on;
+            p.slide[1] = -75.0 * ease(t, 0.1, 0.85);
+            p.turn = [90.0 * level, 0.0, 14.0 * wave(t, 3.0) * on];
+            p.head = [-45.0 * on, 25.0 * wave(t, 3.0) * on, 0.0];
+            p.arms = [
+                limb(-stroke, 6.0 * level, 0.0),
+                limb(180.0 * level - stroke, 6.0 * level, 0.0),
+            ];
+            p.arms[1].forward += 180.0 * ease(t, 0.8, 0.95);
+            p.legs = [limb(kick, 2.0, 10.0 * on), limb(-kick, 2.0, 10.0 * on)];
+        }
+        Possessed => {
+            let (taken, drop) = (ease(t, 0.02, 0.22), fall(t, 0.64, 0.78));
+            let on = taken * (1.0 - drop).clamp(0.0, 1.0);
+            p.up = (30.0 + 2.0 * wave(t, 3.0)) * on;
+            p.turn[0] = -20.0 * on - 90.0 * drop;
+            p.bow = -48.0 * on;
+            p.head[1] = 1080.0 * ease(t, 0.18, 0.62);
+            p.arms = [limb(-35.0 * on, 70.0 * on + 25.0 * drop, 25.0 * on); 2];
+            p.legs = [
+                limb(-12.0 * on, 6.0, 35.0 * on),
+                limb(6.0 * on, 6.0, 20.0 * on),
+            ];
+        }
+        SpinningTop => {
+            // Steady, then wider and wider, then over.
+            let (on, over) = (ease(t, 0.0, 0.1), fall(t, 0.66, 0.78));
+            let wide = ease(t, 0.12, 0.66) * (1.0 - over).clamp(0.0, 1.0);
+            p.turn[1] = 2160.0 * ease(t, 0.02, 0.8);
+            p.turn[2] = 26.0 * wide * wave(t, 4.0) + 90.0 * over;
+            p.slide = [
+                14.0 * wide * wave(t, 2.0),
+                14.0 * wide * wave(t + 0.125, 2.0),
+            ];
+            p.arms = [limb(55.0 * on, -18.0 * on, 95.0 * on); 2];
+            p.legs = [limb(0.0, -3.0 * on, 0.0); 2];
+        }
+        Salute => {
+            let (hand, timber) = (ease(t, 0.04, 0.16), fall(t, 0.5, 0.74));
+            p.turn[0] = 90.0 * timber;
+            p.head[0] = -8.0 * hand;
+            p.bow = -5.0 * hand;
+            p.arms = [
+                limb(70.0 * hand, 70.0 * hand, 128.0 * hand),
+                limb(0.0, 2.0, 0.0),
+            ];
+        }
+        Thunder => {
+            // Struck, thrown up stiff, smoking on its knees, then over.
+            let (hit, down) = (ease(t, 0.0, 0.05), ease(t, 0.26, 0.38));
+            let (kneel, over) = (down * (1.0 - ease(t, 0.66, 0.8)), fall(t, 0.66, 0.8));
+            let stiff = hit * (1.0 - down);
+            let shake = wave(t, 20.0) * hit * (1.0 - ease(t, 0.3, 0.6));
+            p.up = 22.0 * hop(t, 0.02, 0.32);
+            p.slide[0] = 0.8 * shake;
+            p.turn = [-10.0 * stiff, 0.0, 90.0 * over];
+            p.bow = -20.0 * stiff + 35.0 * kneel;
+            p.head = [-30.0 * stiff + 35.0 * kneel, 10.0 * shake, 0.0];
+            p.arms = [limb(10.0 * shake, 130.0 * stiff + 12.0 * down, 15.0 * kneel); 2];
+            p.legs = [limb(0.0, 28.0 * stiff + 5.0 * down, 90.0 * kneel); 2];
+        }
+        JumpingJacks => {
+            let (on, flop) = (ease(t, 0.0, 0.06), fall(t, 0.68, 0.84));
+            let up = on * (1.0 - flop).clamp(0.0, 1.0);
+            // Tired by the end.
+            let beat = 0.5 * (1.0 - (t * 5.0 * TAU).cos()) * up * (1.0 - 0.45 * t);
+            p.up = 9.0 * wave(t, 5.0).abs() * up * (1.0 - 0.8 * t);
+            p.turn[0] = -90.0 * flop;
+            p.arms = [limb(0.0, 165.0 * beat + 40.0 * flop, 0.0); 2];
+            p.legs = [limb(0.0, 32.0 * beat + 10.0 * flop, 0.0); 2];
         }
     }
     p

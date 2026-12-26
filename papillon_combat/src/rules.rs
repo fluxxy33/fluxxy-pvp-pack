@@ -10,7 +10,7 @@ pub const MOST_TARGETS: usize = 5;
 /// Ticks after a swing within which the next one carries the combo on.
 const COMBO_TICKS: u64 = 40;
 /// Swings in a combo.
-pub const STEPS: usize = 3;
+pub const STEPS: usize = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Style {
@@ -42,6 +42,32 @@ pub enum Motion {
     Chop,
     /// Straight down from above the head.
     Slam,
+    /// Up and across from the hip.
+    Rise,
+    /// Down and across from the shoulder.
+    Cut,
+    /// All the way round, the body with it.
+    Whirl,
+    /// Low around the target, then pulled back.
+    Hook,
+    /// Down from the other shoulder, both hands on it.
+    Cleave,
+    /// Across like a bat.
+    Bash,
+    /// Straight up, both hands on it.
+    Uppercut,
+    /// A jump that lands with the weapon.
+    Leap,
+    /// Straight ahead with a long step.
+    Lunge,
+    /// The weapon turns about itself on its way ahead.
+    Twirl,
+    /// Down into the target from above.
+    Stab,
+    /// Across at the height of the knees.
+    Reap,
+    /// Up and across, the way back.
+    Harvest,
 }
 
 /// How far a swing reaches to each side of the aim, and above and below it, in degrees.
@@ -61,24 +87,27 @@ impl Style {
     }
 
     pub fn motion(self, step: usize) -> Motion {
-        use Motion::{BackSlash, Chop, Slam, Slash, Thrust};
+        use Motion::*;
         let combo = match self {
-            Style::Sword => [Slash, BackSlash, Thrust],
-            Style::Axe => [Chop, BackSlash, Slam],
-            Style::Mace => [Slam, Chop, Slam],
-            Style::Trident => [Thrust, Slash, Thrust],
-            Style::Scythe => [Slash, BackSlash, Slash],
+            Style::Sword => [Slash, BackSlash, Thrust, Rise, Cut, Whirl],
+            Style::Axe => [Chop, BackSlash, Slam, Hook, Cleave, Whirl],
+            Style::Mace => [Slam, Bash, Uppercut, Chop, Hook, Leap],
+            Style::Trident => [Thrust, Slash, Lunge, Twirl, Stab, Whirl],
+            Style::Scythe => [Slash, BackSlash, Reap, Harvest, Cut, Whirl],
         };
         combo[step % STEPS]
     }
 
     pub fn arc(self, step: usize) -> Arc {
+        use Motion::*;
         let (sideways, upright) = match self.motion(step) {
-            Motion::Slash | Motion::BackSlash if self == Style::Scythe => (80.0, 25.0),
-            Motion::Slash | Motion::BackSlash => (60.0, 25.0),
-            Motion::Chop => (45.0, 40.0),
-            Motion::Slam => (30.0, 60.0),
-            Motion::Thrust => (15.0, 20.0),
+            Whirl | Reap => (80.0, 25.0),
+            Slash | BackSlash if self == Style::Scythe => (80.0, 25.0),
+            Slash | BackSlash | Bash => (60.0, 25.0),
+            Rise | Cut | Harvest => (60.0, 40.0),
+            Chop | Cleave | Hook => (45.0, 40.0),
+            Slam | Uppercut | Leap | Stab => (30.0, 60.0),
+            Thrust | Lunge | Twirl => (15.0, 20.0),
         };
         Arc { sideways, upright }
     }
@@ -90,6 +119,12 @@ impl Style {
             Style::Scythe => 9.0,
             Style::Axe | Style::Mace => 10.0,
         }
+    }
+
+    /// Whether another swing may start `ticks` after this one did. Before that a click leaves it be:
+    /// clicked fast, swings would never get past their start.
+    pub fn over(self, ticks: u64) -> bool {
+        ticks as f32 >= 0.7 * self.ticks()
     }
 }
 
@@ -128,15 +163,6 @@ impl<W: Copy + PartialEq> Combo<W> {
         if let Some(last) = &mut self.last {
             last.1 = step % STEPS;
         }
-    }
-}
-
-/// Ticks a weapon takes to charge at `attack_speed`.
-pub fn charge_ticks(attack_speed: f64) -> f64 {
-    if attack_speed.is_finite() && attack_speed > 0.0 {
-        20.0 / attack_speed
-    } else {
-        5.0
     }
 }
 
@@ -275,13 +301,13 @@ mod tests {
     #[test]
     fn a_combo_goes_round_and_starts_over() {
         let mut combo = Combo::default();
-        let steps: Vec<_> = [0, 13, 26, 39].map(|now| combo.swing('s', now)).into();
-        assert_eq!(steps, [0, 1, 2, 0]);
-        assert_eq!(combo.swing('a', 45), 0, "another weapon");
-        assert_eq!(combo.swing('a', 85), 1, "just in time");
-        assert_eq!(combo.swing('a', 126), 0, "too late");
+        let steps = [0, 13, 26, 39, 52, 65, 78].map(|now| combo.swing('s', now));
+        assert_eq!(steps, [0, 1, 2, 3, 4, 5, 0]);
+        assert_eq!(combo.swing('a', 85), 0, "another weapon");
+        assert_eq!(combo.swing('a', 125), 1, "just in time");
+        assert_eq!(combo.swing('a', 166), 0, "too late");
         combo.correct(1);
-        assert_eq!(combo.swing('a', 130), 2);
+        assert_eq!(combo.swing('a', 170), 2);
     }
 
     #[test]
@@ -291,12 +317,5 @@ mod tests {
         }
         assert_eq!(Style::from_code(-1), None);
         assert_eq!(Style::from_code(5), None);
-    }
-
-    #[test]
-    fn a_sword_charges_in_twelve_ticks_and_a_half() {
-        assert_eq!(charge_ticks(1.6), 12.5);
-        assert_eq!(charge_ticks(0.0), 5.0);
-        assert_eq!(charge_ticks(f64::NAN), 5.0);
     }
 }

@@ -58,6 +58,8 @@ struct World {
     hits: Vec<(u32, i32)>,
     sounds: usize,
     particles: usize,
+    /// Links opened.
+    opened: std::cell::RefCell<Vec<String>>,
     /// The weapon breaks after this many hits.
     breaks_after: Option<usize>,
 }
@@ -99,6 +101,7 @@ impl World {
             hits: Vec::new(),
             sounds: 0,
             particles: 0,
+            opened: Default::default(),
             breaks_after: None,
         }
     }
@@ -227,7 +230,13 @@ impl MenusClientHost for World {
         self.inner.player(UUID)
     }
 }
-impl_client_host_areas!(World, except(menus));
+impl ScreensClientHost for World {
+    fn open_url(&self, url: &str) -> bool {
+        self.opened.borrow_mut().push(url.into());
+        true
+    }
+}
+impl_client_host_areas!(World, except(menus, screens));
 impl ClientHost for World {}
 
 impl Backend for World {}
@@ -469,13 +478,17 @@ fn from_the_click_to_the_hits() {
         world.punch();
         assert_eq!(world.hit(), [0; 0]);
     }
+    // Weak or not it is the combo's next swing, seen but not heard, once the last is mostly over.
     let mut world = World::new(crowd());
-    for _ in 0..5 {
-        world.tick();
+    for (ticks, step) in [(5, 0), (2, 0), (5, 1), (6, 2)] {
+        for _ in 1..ticks {
+            world.tick();
+        }
+        world.aim_at(10);
+        world.punch();
+        assert_eq!((world.hit(), world.step()), (vec![], Some(step)));
     }
-    world.aim_at(10);
-    world.punch();
-    assert_eq!(world.hit(), [0; 0]);
+    assert_eq!((world.sounds, world.particles), (0, 0));
 
     // Digging alone is no swing: nothing to hear, and the combo waits. With enemies in the arc it is
     // one, as the ground between two of them is a block too.
@@ -485,7 +498,7 @@ fn from_the_click_to_the_hits() {
     world.punch();
     assert_eq!(
         (world.hit().len(), world.sounds, world.step()),
-        (0, 0, Some(2))
+        (0, 0, Some(5))
     );
     let mut world = World::new(crowd());
     world.wall = true;
@@ -606,18 +619,33 @@ fn a_click_swings_and_the_server_corrects_the_step() {
         assert!(targets.is_empty(), "who the game attacks is left alone");
     };
 
-    // Too soon after taking the sword out, then charged.
+    // Just taken out, the sword has no charge: it swings all the same.
     tick(&mut world, 3);
-    click(&mut world);
-    assert_eq!(me(0.0), None);
-    tick(&mut world, 13);
     click(&mut world);
     assert_eq!(me(0.0), Some((Motion::Slash, 0.0)));
     tick(&mut world, 4);
     assert_eq!(me(0.5), Some((Motion::Slash, 4.5 / 8.0)));
-    // Clicking again at once is the game's own weak hit, with its own swing.
+    // Clicking again at once doesn't cut it short; near its end the next one starts.
     click(&mut world);
-    assert_eq!(me(0.0), None);
+    assert_eq!(me(0.5), Some((Motion::Slash, 4.5 / 8.0)));
+    tick(&mut world, 2);
+    click(&mut world);
+    assert_eq!(me(0.0), Some((Motion::BackSlash, 0.0)));
+    // Clicked every other tick, every swing of the combo is seen through its cut.
+    let mut furthest = BTreeMap::new();
+    for _ in 0..12 {
+        tick(&mut world, 2);
+        let (motion, t) = me(0.0).unwrap();
+        let most = furthest.entry(format!("{motion:?}")).or_insert(0.0f32);
+        *most = most.max(t);
+        click(&mut world);
+    }
+    assert_eq!(furthest.len(), 4);
+    assert!(furthest.values().all(|t| *t >= 0.7), "{furthest:?}");
+    // A pause, and the combo starts over.
+    tick(&mut world, 41);
+    click(&mut world);
+    assert_eq!(me(0.0), Some((Motion::Slash, 0.0)));
 
     // The next of the combo, over after its eight ticks.
     tick(&mut world, 13);
@@ -656,6 +684,17 @@ fn a_click_swings_and_the_server_corrects_the_step() {
     // Someone else's.
     seen(10, Style::Mace, 0);
     assert_eq!(lock(&CLIENT).swing(10, 0.0), Some((Motion::Slam, 0.0)));
+
+    // The settings' Discord row opens the link, and no other does.
+    for (key, opened) in [("hand", 0), ("discord", 1)] {
+        let mut event = SettingChangedEvent { mod_id: ID, key };
+        PapillonCombat.setting_changed(&mut world, &mut event);
+        assert_eq!(world.opened.borrow().len(), opened);
+    }
+    assert_eq!(
+        *world.opened.borrow(),
+        ["https://discord.com/invite/K5HhUzF38W"]
+    );
     let mut event = ClientPlayerLoggingOutEvent {
         player_id: None,
         uuid: None,

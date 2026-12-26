@@ -4,6 +4,7 @@ use super::*;
 use mod_api::__private::parts_installation;
 use mod_api::prelude::*;
 use mod_api::testing::FakeHost;
+use std::cell::{Cell, RefCell};
 
 /// Every step of a tick's tenth.
 fn moments() -> impl Iterator<Item = f32> {
@@ -63,7 +64,8 @@ fn a_body_lies_on_the_ground_not_in_it() {
 
 #[test]
 fn no_two_animations_look_the_same() {
-    let half: Vec<_> = ALL.iter().map(|play| corners(*play, 0.4)).collect();
+    let looks = |play: &Move| [corners(*play, 0.33), corners(*play, 0.4)].concat();
+    let half: Vec<_> = ALL.iter().map(looks).collect();
     for (i, a) in half.iter().enumerate() {
         for (j, b) in half.iter().enumerate().skip(i + 1) {
             let far = a
@@ -126,7 +128,12 @@ fn the_games_own_fall_is_taken_out() {
 }
 
 const ME: u32 = 1;
-const KINDS: [&str; 2] = ["minecraft:player", "minecraft:zombie"];
+const KINDS: [&str; 3] = [
+    "minecraft:player",
+    "minecraft:zombie",
+    "minecraft:end_crystal",
+];
+const BLOCKS: [&str; 2] = ["minecraft:respawn_anchor", "minecraft:stone"];
 
 struct Being {
     kind: usize,
@@ -138,6 +145,17 @@ struct World {
     inner: FakeHost,
     me: [f64; 3],
     beings: BTreeMap<u32, Being>,
+    /// The local player's.
+    alive: bool,
+    /// The settings turned off.
+    off: Vec<&'static str>,
+    /// The block under the crosshair, by its place in `BLOCKS`.
+    aims_at: Option<u32>,
+    camera: Cell<CameraType>,
+    sounds: RefCell<Vec<SoundPlay>>,
+    particles: Vec<[f64; 3]>,
+    fireworks: usize,
+    opened: RefCell<Vec<String>>,
 }
 
 /// Quads drawn.
@@ -166,6 +184,14 @@ impl World {
             inner,
             me: [0.0, 64.0, 0.0],
             beings: BTreeMap::from([(10, being)]),
+            alive: true,
+            off: Vec::new(),
+            aims_at: None,
+            camera: Cell::new(CameraType::FirstPerson),
+            sounds: RefCell::default(),
+            particles: Vec::new(),
+            fireworks: 0,
+            opened: RefCell::default(),
         };
         world.tick(2);
         world
@@ -185,6 +211,29 @@ impl World {
         };
         let flow = PapillonKill.client_attack_target(self, &mut event);
         assert!(matches!(flow, Flow::Continue) && targets.len() == 1);
+    }
+
+    /// The server says the other player is hurt, by `by` if it says so.
+    fn hurt(&mut self, by: Option<u32>) {
+        let mut event = ClientLivingHurtEvent {
+            entity: self.entity(10).unwrap(),
+            causing_entity: by.and_then(|by| self.entity(by)),
+            direct_entity: None,
+        };
+        PapillonKill.client_living_hurt(self, &mut event);
+    }
+
+    /// A right click, on what is under the crosshair.
+    fn use_item(&mut self) {
+        let vanilla = ClickInput {
+            use_clicks: 1,
+            ..ClickInput::default()
+        };
+        let mut event = ClientClickInputEvent {
+            held_repeat: false,
+            vanilla,
+        };
+        assert_eq!(PapillonKill.client_click_input(self, &mut event), None);
     }
 
     fn being(&mut self) -> &mut Being {
@@ -269,16 +318,60 @@ impl ConfigHost for World {
         id == ID
     }
 }
+impl ConfigClientHost for World {
+    fn setting_bool(&self, key: &str) -> Option<bool> {
+        Some(!self.off.contains(&key))
+    }
+}
+impl EffectsClientHost for World {
+    fn play_local_sound(&self, sound: &SoundPlay, _: u32) -> Option<SoundRef> {
+        self.sounds.borrow_mut().push(sound.clone());
+        None
+    }
+    fn add_particle(&mut self, _: &ParticleOptions, at: [f64; 3], _: [f64; 3]) -> bool {
+        self.particles.push(at);
+        true
+    }
+    fn create_fireworks(&mut self, _: &FireworksRequest) -> bool {
+        self.fireworks += 1;
+        true
+    }
+}
+impl ClientViewClientHost for World {
+    fn camera_type(&self) -> CameraType {
+        self.camera.get()
+    }
+    fn set_camera_type(&self, camera: CameraType) {
+        self.camera.set(camera);
+    }
+    fn crosshair_target(&self) -> Option<CrosshairTarget> {
+        let block = parts_installation::block_key(self.aims_at?);
+        Some(CrosshairTarget::Block {
+            pos: BlockPos::new(0, 63, 5),
+            state: BlockStateRecord::new(block, 0).into(),
+            hit: BlockHit::new([0.0; 3], [0, 1, 0], false),
+        })
+    }
+}
+impl ScreensClientHost for World {
+    fn open_url(&self, url: &str) -> bool {
+        self.opened.borrow_mut().push(url.into());
+        true
+    }
+}
 impl_host_areas!(World, except(entities, config));
 impl MenusClientHost for World {
     fn local_player(&self) -> Option<PlayerRef> {
         self.inner.player(7)
     }
 }
-impl_client_host_areas!(World, except(menus));
+impl_client_host_areas!(World, except(menus, config, effects, client_view, screens));
 impl ClientHost for World {}
 impl Backend for World {}
 impl KeysBackend for World {
+    fn block_key_id(&self, key: BlockKey) -> String {
+        BLOCKS[parts_installation::block_key_slot(key) as usize].into()
+    }
     fn entity_type_key_id(&self, key: EntityTypeKey) -> String {
         KINDS[parts_installation::entity_type_key_slot(key) as usize].into()
     }
@@ -290,7 +383,13 @@ impl EntitiesBackend for World {
         }
         Some(self.beings.get(&entity.id())?.at)
     }
+    fn entity_rotation(&self, _: EntityRef) -> Option<[f32; 2]> {
+        Some([90.0, 0.0])
+    }
     fn entity_is_alive(&self, entity: EntityRef) -> Option<bool> {
+        if entity.id() == ME {
+            return Some(self.alive);
+        }
         Some(self.beings.get(&entity.id())?.alive)
     }
     fn entity_kind(&self, entity: EntityRef) -> Option<EntityTypeKey> {
@@ -299,6 +398,143 @@ impl EntitiesBackend for World {
     }
 }
 impl_backend_areas!(World, except(entities, keys));
+
+/// No server says whose a respawn anchor's explosion is, and many don't for an end crystal's.
+fn explosions_you_set_off_are_yours() {
+    let crystal = |z| Being {
+        kind: 2,
+        at: [0.0, 64.0, z],
+        alive: true,
+    };
+    // What blew up, whether the server says they are hurt or only that they die, how long after, and
+    // whether it is your kill.
+    for (crystal_at, block, notice, after, yours) in [
+        (Some(4.0), None, true, 3, true),
+        (Some(4.0), None, false, 3, true),
+        (None, Some(0), true, 3, true),
+        (None, Some(0), false, 3, true),
+        (None, Some(1), true, 3, false),
+        (None, None, true, 3, false),
+        (Some(30.0), None, true, 3, false),
+        (Some(4.0), None, true, FUSE as usize + 1, false),
+        (Some(4.0), None, false, FUSE as usize + 1, false),
+    ] {
+        let mut world = World::new(0);
+        if let Some(z) = crystal_at {
+            let them = world.beings.insert(10, crystal(z)).unwrap();
+            world.click();
+            world.beings.insert(10, them);
+        }
+        world.aims_at = block;
+        world.use_item();
+        world.tick(after);
+        if notice {
+            world.hurt(None);
+        }
+        world.being().alive = false;
+        world.tick(1);
+        let posed = world.posed(10, 1).is_some();
+        assert_eq!(posed, yours, "{crystal_at:?} {block:?} {notice} {after}");
+    }
+    // Somebody else's crystal, though you blew one up too.
+    let mut world = World::new(0);
+    world.aims_at = Some(0);
+    world.use_item();
+    world.hurt(Some(10));
+    assert!(lock(&CLIENT).hits.is_empty());
+}
+
+/// Your own death: seen from behind, once, and then the view is yours again.
+fn you_play_one_too() {
+    let mut world = World::new(0);
+    world.alive = false;
+    world.tick(1);
+    assert!(world.posed(ME, 1).is_some());
+    assert_eq!(world.camera.get(), CameraType::ThirdPersonBack);
+    world.tick(LENGTH as usize + 5);
+    assert!(!world.sounds.borrow().is_empty());
+    assert!(lock(&CLIENT).kills.is_empty(), "once a death");
+    world.alive = true;
+    world.tick(1);
+    assert_eq!(world.camera.get(), CameraType::FirstPerson);
+    // A view of your own choice stays.
+    world.camera.set(CameraType::ThirdPersonFront);
+    world.alive = false;
+    world.tick(1);
+    assert!(world.posed(ME, 1).is_some());
+    world.alive = true;
+    world.tick(1);
+    assert_eq!(world.camera.get(), CameraType::ThirdPersonFront);
+
+    let mut world = World::new(0);
+    world.off = vec!["own"];
+    world.alive = false;
+    world.tick(1);
+    assert!(world.posed(ME, 1).is_none());
+    assert_eq!(world.camera.get(), CameraType::FirstPerson);
+}
+
+fn each_animation_is_heard_and_seen_once() {
+    let keys = || show::BITS.iter().enumerate();
+    let _ = PARTICLES.set(
+        keys()
+            .map(|(i, _)| parts_installation::particle_key(i as u32))
+            .collect(),
+    );
+    for (i, play) in ALL.into_iter().enumerate() {
+        let (sounds, puffs) = show::show(play);
+        assert!(!sounds.is_empty() && !puffs.is_empty(), "{play:?}");
+        let mut world = World::new(0);
+        world.type_in(&format!("{COMMAND} {}", i + 1));
+        world.tick(LENGTH as usize + 5);
+        let heard = world.sounds.borrow();
+        assert_eq!(heard.len(), sounds.len(), "{play:?}");
+        for sound in heard.iter() {
+            assert!(
+                sound.volume > 0.0 && (0.5..=2.0).contains(&sound.pitch),
+                "{play:?}"
+            );
+        }
+        // Enough to see, and nothing a slower computer would feel.
+        assert!(
+            (20..700).contains(&world.particles.len()),
+            "{play:?} {}",
+            world.particles.len()
+        );
+        for [x, y, z] in &world.particles {
+            assert!(
+                x.abs() < 14.0 && z.abs() < 14.0 && (60.0..78.0).contains(y),
+                "{play:?}"
+            );
+        }
+        assert_eq!(world.fireworks, usize::from(play == Move::Fireworks));
+    }
+    // Each switch turns off its own.
+    for (off, heard, seen) in [("sounds", false, true), ("effects", true, false)] {
+        let mut world = World::new(0);
+        world.off = vec![off];
+        world.type_in(COMMAND);
+        world.tick(20);
+        assert_eq!(
+            (
+                !world.sounds.borrow().is_empty(),
+                !world.particles.is_empty()
+            ),
+            (heard, seen)
+        );
+    }
+    // The settings' Discord row opens the link, and no other does.
+    let mut world = World::new(0);
+    for (key, opened) in [("sounds", 0), ("discord", 1)] {
+        let mut event = SettingChangedEvent { mod_id: ID, key };
+        PapillonKill.setting_changed(&mut world, &mut event);
+        assert_eq!(world.opened.borrow().len(), opened);
+    }
+    assert_eq!(
+        *world.opened.borrow(),
+        ["https://discord.com/invite/K5HhUzF38W"]
+    );
+}
 
 /// The worlds share the mod's one state, as they do in the game: one after the other.
 #[test]
@@ -384,19 +620,21 @@ fn from_the_hit_to_the_animation() {
     world.tick(1);
     assert!(world.soul().is_empty(), "a zombie dies as ever");
 
-    // An arrow of yours, and one of somebody else's.
+    // An arrow of yours, and one of somebody else's. The notice may come once they are dead.
     for (by, plays) in [(ME, true), (10, false)] {
-        let mut world = World::new(0);
-        let mut event = ClientLivingHurtEvent {
-            entity: world.entity(10).unwrap(),
-            causing_entity: world.entity(by),
-            direct_entity: None,
-        };
-        PapillonKill.client_living_hurt(&mut world, &mut event);
-        world.being().alive = false;
-        world.tick(1);
-        assert_eq!(world.posed(10, 1).is_some(), plays);
+        for dead in [false, true] {
+            let mut world = World::new(0);
+            world.being().alive = !dead;
+            world.hurt(Some(by));
+            world.being().alive = false;
+            world.tick(1);
+            assert_eq!(world.posed(10, 1).is_some(), plays);
+        }
     }
+
+    explosions_you_set_off_are_yours();
+    you_play_one_too();
+    each_animation_is_heard_and_seen_once();
 
     // The preview: one after the other, or by number.
     let mut world = World::new(0);
@@ -405,14 +643,14 @@ fn from_the_hit_to_the_animation() {
     assert!(world.type_in(COMMAND) && playing() == Some(Move::Backflip));
     assert!(world.posed(ME, 0).is_some());
     assert!(world.type_in(COMMAND) && playing() == Some(Move::Frontflip));
-    assert!(world.type_in("papillonkill 28") && playing() == Some(Move::Dragged));
-    assert!(world.type_in("papillonkill 9999") && playing() == Some(Move::Dragged));
+    assert!(world.type_in("papillonkill 44") && playing() == Some(Move::JumpingJacks));
+    assert!(world.type_in("papillonkill 9999") && playing() == Some(Move::JumpingJacks));
 
     // At random: never twice in a row, and all of them come.
     let mut client = Client::NEW;
     let mut times = [0; ALL.len()];
     let mut last = None;
-    for _ in 0..2800 {
+    for _ in 0..4400 {
         client.ticks += 40;
         let play = client.draw_lot();
         assert_ne!(last, Some(play));

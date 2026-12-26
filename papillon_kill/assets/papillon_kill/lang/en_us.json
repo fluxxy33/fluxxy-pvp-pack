@@ -1,0 +1,11 @@
+{
+  "papillon_kill.setting.own": "Your own death",
+  "papillon_kill.setting.own.tooltip": "You play an animation too when you die, seen from behind",
+  "papillon_kill.setting.sounds": "Sounds",
+  "papillon_kill.setting.sounds.tooltip": "The game's own sounds go with each animation",
+  "papillon_kill.setting.effects": "Effects",
+  "papillon_kill.setting.effects.tooltip": "Particles and fireworks go with each animation",
+  "papillon_kill.setting.discord": "Discord",
+  "papillon_kill.setting.discord.tooltip": "Papillon mods' Discord: discord.com/invite/K5HhUzF38W",
+  "papillon_kill.setting.discord.open": "Open"
+}

@@ -1,6 +1,9 @@
 {
   "papillon_combat.setting.body": "Animations du corps",
   "papillon_combat.setting.body.tooltip": "Les joueurs frappent avec les bras, le buste et les jambes, vus de l'extérieur",
-  "papillon_combat.setting.hand": "Animations à la première personne",
-  "papillon_combat.setting.hand.tooltip": "Ton arme suit chaque coup de l'enchaînement dans ta propre vue"
+  "papillon_combat.setting.hand": "Effet à la première personne",
+  "papillon_combat.setting.hand.tooltip": "Ton arme suit chaque coup dans ta propre vue. Désactivé : la main normale du jeu",
+  "papillon_combat.setting.discord": "Discord",
+  "papillon_combat.setting.discord.tooltip": "Le Discord des mods Papillon : discord.com/invite/K5HhUzF38W",
+  "papillon_combat.setting.discord.open": "Ouvrir"
 }

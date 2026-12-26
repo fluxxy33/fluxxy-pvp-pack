@@ -1,5 +1,5 @@
-//! Papillon Combat Animations: charged swings of melee weapons hit everyone in their arc, in three-step combos
-//! with their own animations.
+//! Papillon Combat Animations: melee weapons swing in six-step combos with their own animations, and
+//! charged swings hit everyone in their arc.
 //!
 //! The hit on the entity aimed at stays the game's. The server adds the others in the arc once the
 //! tick has run, each through the game's own `Player.attack`, so armour, enchantments, teams and
@@ -15,6 +15,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const ID: &str = "papillon_combat";
+const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// How far away players see the swing.
 const SEEN: f64 = 64.0;
 /// Entities around a player looked at for one swing: a mob farm holds hundreds.
@@ -61,9 +62,11 @@ struct Fighter {
     ready: Option<Charge>,
     /// The attack under way: the swing that goes with it comes next.
     attack: Option<Strike>,
-    /// A charged swing, for the end of the tick.
+    /// A swing, for the end of the tick.
     swing: Option<Strike>,
     combo: Combo<ItemKey>,
+    /// When the last swing shown started.
+    shown: Option<u64>,
     ticks: u64,
 }
 
@@ -80,8 +83,6 @@ struct Client {
     /// The window's own player and what they hold.
     me: Option<u32>,
     weapon: Option<ItemKey>,
-    /// Ticks since their charge last started over.
-    since: u32,
     combo: Combo<ItemKey>,
     swings: BTreeMap<u32, Swing>,
 }
@@ -91,7 +92,6 @@ impl Client {
         ticks: 0,
         me: None,
         weapon: None,
-        since: 0,
         combo: Combo::NEW,
         swings: BTreeMap::new(),
     };
@@ -103,6 +103,13 @@ impl Client {
         (0.0..1.0)
             .contains(&t)
             .then(|| (swing.style.motion(swing.step), t))
+    }
+
+    /// Whether a swing of player `entity` would cut short the one under way.
+    fn busy(&self, entity: u32) -> bool {
+        self.swings
+            .get(&entity)
+            .is_some_and(|swing| !swing.style.over(self.ticks.saturating_sub(swing.start)))
     }
 }
 
@@ -284,7 +291,7 @@ fn show(host: &mut dyn ServerHost, level: LevelRef, me: EntityRef, style: Style,
 }
 
 /// The sweep's arc and sound, as the game has them for its own.
-fn sweep(host: &mut dyn ServerHost, level: LevelRef, me: EntityRef, style: Style, motion: Motion) {
+fn sweep(host: &mut dyn ServerHost, level: LevelRef, me: EntityRef, style: Style, step: usize) {
     let (Some(eye), Some([yaw, _])) = (me.eye_position(&*host), me.rotation(&*host)) else {
         return;
     };
@@ -295,7 +302,7 @@ fn sweep(host: &mut dyn ServerHost, level: LevelRef, me: EntityRef, style: Style
     };
     let sound = "minecraft:entity.player.attack.sweep";
     level.play_sound(host, sound, eye, SoundSource::Players, 0.7, pitch);
-    if matches!(motion, Motion::Slash | Motion::BackSlash)
+    if style.arc(step).sideways >= 60.0
         && let Some(key) = SWEEP.get()
     {
         let way = ahead([yaw, 0.0]);
@@ -321,7 +328,7 @@ impl Drop for Striking {
     }
 }
 
-/// A charged swing: whoever is in its arc takes the same hit as the entity aimed at.
+/// A swing. Charged, whoever is in its arc takes the same hit as the entity aimed at.
 fn strike(host: &mut dyn ServerHost, level: LevelRef, player: PlayerRef, swing: Strike) {
     let me = player.entity();
     let Strike { charge, aimed } = swing;
@@ -337,22 +344,37 @@ fn strike(host: &mut dyn ServerHost, level: LevelRef, player: PlayerRef, swing: 
         return;
     };
     let digs = aimed.is_none() && aims_at_block(&*host, player);
-    let (mut combo, now) = {
+    let (mut combo, shown, now) = {
         let mut fighters = lock(&FIGHTERS);
         let fighter = fighters.entry(player.uuid()).or_default();
-        (fighter.combo, fighter.ticks)
+        (fighter.combo, fighter.shown, fighter.ticks)
     };
+    let charged = charge.scale >= rules::CHARGED;
+    // A weak one is only seen, and not over the one before it.
+    if !charged && (digs || shown.is_some_and(|shown| !style.over(now.saturating_sub(shown)))) {
+        return;
+    }
     let step = combo.swing(charge.weapon, now);
+    let made = |combo| {
+        let mut fighters = lock(&FIGHTERS);
+        let fighter = fighters.entry(player.uuid()).or_default();
+        (fighter.combo, fighter.shown) = (combo, Some(now));
+    };
+    if !charged {
+        made(combo);
+        show(host, level, me, style, step);
+        return;
+    }
     let foes = foes(&*host, player, style, step, aimed.map(|(id, _)| id)).unwrap_or_default();
     // Digging is no swing, unless an enemy stands in the way of it.
     if digs && foes.is_empty() {
         return;
     }
-    lock(&FIGHTERS).entry(player.uuid()).or_default().combo = combo;
+    made(combo);
     show(host, level, me, style, step);
     // The game has its own sweep for a sword that hits.
     if aimed.is_none() || (style != Style::Sword && !foes.is_empty()) {
-        sweep(host, level, me, style, style.motion(step));
+        sweep(host, level, me, style, step);
     }
     let Some(ticker) = player
         .attack_strength_ticker(&*host)
@@ -390,6 +412,9 @@ fn seen(entity: u32, style: Style, step: usize) {
             return;
         }
     }
+    if client.busy(entity) {
+        return;
+    }
     client.swings.insert(entity, Swing { style, step, start });
 }
 
@@ -408,6 +433,12 @@ impl Hooks for PapillonCombat {
             // A refused setting leaves the animation on.
             let _ = r.register_setting(setting);
         }
+        // Either choice opens it: settings have no buttons.
+        let open = "papillon_combat.setting.discord.open";
+        let discord =
+            SettingSpec::choice("discord", "papillon_combat.setting.discord", [open; 2], 0)
+                .tooltip("papillon_combat.setting.discord.tooltip");
+        let _ = r.register_setting(discord);
         let _ = SWEEP.set(r.particle_key("minecraft:sweep_attack"));
         let mut payloads = r.payload_handlers();
         // Optional: servers and clients without the mod are played as ever.
@@ -468,7 +499,7 @@ impl Hooks for PapillonCombat {
         });
         let strike = fighter.attack.take().or(missed);
         if fighter.swing.is_none() {
-            fighter.swing = strike.filter(|strike| strike.charge.scale >= rules::CHARGED);
+            fighter.swing = strike;
         }
     }
 
@@ -510,11 +541,9 @@ impl Hooks for PapillonCombat {
         let held = player.and_then(|player| weapon(host, player));
         let mut client = lock(&CLIENT);
         client.ticks += 1;
-        client.since = client.since.saturating_add(1);
         client.me = player.map(|player| player.entity().id());
         if client.weapon != held {
             client.weapon = held;
-            client.since = 0;
             if let Some(me) = client.me {
                 client.swings.remove(&me);
             }
@@ -544,22 +573,27 @@ impl Hooks for PapillonCombat {
             return Flow::Continue;
         };
         let held = weapon(host, player);
-        let speed = attribute(host, player, "minecraft:attack_speed", 4.0);
         let digs = event.targets.is_empty() && aims_at_block(host, player);
         let style = held.filter(|_| !digs).and_then(|held| style(host, held));
         let me = player.entity().id();
         let mut client = lock(&CLIENT);
-        let charge = (f64::from(client.since) + 0.5) / rules::charge_ticks(speed);
-        client.since = 0;
-        client.swings.remove(&me);
-        if let (Some(held), Some(style)) = (held, style)
-            && charge >= f64::from(rules::CHARGED)
-        {
+        let (Some(held), Some(style)) = (held, style) else {
+            client.swings.remove(&me);
+            return Flow::Continue;
+        };
+        // Charged or not: what a weak hit does stays the game's.
+        if !client.busy(me) {
             let start = client.ticks;
             let step = client.combo.swing(held, start);
             client.swings.insert(me, Swing { style, step, start });
         }
         Flow::Continue
+    }
+
+    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
+        if event.key == "discord" {
+            host.open_url(DISCORD);
+        }
     }
 
     fn set_player_pose(&self, host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
@@ -611,6 +645,13 @@ impl Hooks for PapillonCombat {
         }
         let _ = event.pose.set_bend(arm, 0.0, elbow);
         let _ = event.pose.set_bend(Body, 0.0, bow);
+        let (turn, up) = pose::whole(motion, t, left);
+        if (turn, up) != (0.0, 0.0) {
+            let mut root = event.pose.root().unwrap_or(PartPose::ZERO);
+            root.y_rot += turn;
+            root.y -= up;
+            let _ = event.pose.set_root(root);
+        }
     }
 
     fn render_hand(&self, host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> Flow {

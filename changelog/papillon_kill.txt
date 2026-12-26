@@ -1,0 +1,1 @@
+16 new animations (44 in all), with the game's own sounds and particles for each. Kills by end crystals and respawn anchors count, and your own death is animated too. New settings for each, and the Discord link.

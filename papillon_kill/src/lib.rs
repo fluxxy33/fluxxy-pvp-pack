@@ -1,25 +1,33 @@
-//! Papillon Kill Animations: the player you kill plays one of 28 animations, at random.
+//! Papillon Kill Animations: the player you kill plays one of 44 animations, at random, and so do you
+//! when you die.
 //!
 //! Drawn on this window alone, from what any server tells it: nothing is sent and nothing about the
 //! fight changes. While the game shows the dead body, that body is posed. A server may take it away
 //! at once (most PvP ones do), and the game does after a second: a glowing shape of it goes on.
 mod body;
 mod moves;
+mod show;
 
 use body::{AT_REST, Body, Part, Parts};
 use mod_api::*;
 use moves::{ALL, Move, ease};
+use show::{Bit, Way};
 use std::collections::BTreeMap;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const ID: &str = "papillon_kill";
 const COMMAND: &str = "papillonkill";
+const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// An animation, in ticks.
 const LENGTH: f32 = 30.0;
 /// A death this many ticks after your last hit is your kill, as the game counts it.
 const CREDIT: u64 = 100;
 /// So is a player who is gone this soon after it: how servers that show no death take the loser away.
 const GONE: u64 = 20;
+/// Ticks an explosion you set off has to hurt someone: the way to the server and back.
+const FUSE: u64 = 20;
+/// As far as a respawn anchor's or an end crystal's explosion hurts.
+const BLAST: f64 = 12.0;
 /// Going further than this in a tick is a teleport: whoever is gone then was left behind.
 const TELEPORT: f64 = 8.0;
 /// A block, in the model's texels: players are drawn a little smaller than their model.
@@ -41,11 +49,19 @@ struct Kill {
     yaw: f32,
     /// The last tick the game's own body showed it.
     posed: Option<u64>,
+    /// The next tick of the animation to be heard and seen.
+    next: u64,
 }
 
 struct Client {
     ticks: u64,
     me: Option<(u32, [f64; 3])>,
+    /// Your own death has been shown.
+    died: bool,
+    /// The view to go back to once you are alive.
+    camera: Option<CameraType>,
+    /// The explosions you set off: when and where.
+    blasts: Vec<(u64, [f64; 3])>,
     hits: BTreeMap<u32, Hit>,
     kills: BTreeMap<u32, Kill>,
     /// The last animation played, by its place in the list.
@@ -57,6 +73,9 @@ impl Client {
     const NEW: Self = Self {
         ticks: 0,
         me: None,
+        died: false,
+        camera: None,
+        blasts: Vec::new(),
         hits: BTreeMap::new(),
         kills: BTreeMap::new(),
         last: ALL.len() - 1,
@@ -65,12 +84,9 @@ impl Client {
 
     /// Another animation than the last one.
     fn draw_lot(&mut self) -> Move {
-        // xorshift64, stirred by when it is asked.
+        // Stirred by when it is asked.
         self.random ^= self.ticks << 32 | 1;
-        self.random ^= self.random << 13;
-        self.random ^= self.random >> 7;
-        self.random ^= self.random << 17;
-        let step = 1 + (self.random >> 33) as usize % (ALL.len() - 1);
+        let step = 1 + (next(&mut self.random) >> 33) as usize % (ALL.len() - 1);
         self.last = (self.last + step) % ALL.len();
         ALL[self.last]
     }
@@ -84,8 +100,26 @@ impl Client {
             at: hit.at,
             yaw: hit.yaw,
             posed: body.then_some(start),
+            next: 0,
         };
         self.kills.insert(id, kill);
+        self.hits.remove(&id);
+    }
+
+    /// Whether an explosion you just set off reaches `at`.
+    fn blown_up(&self, at: [f64; 3]) -> bool {
+        let live = |from: u64| self.ticks.saturating_sub(from) <= FUSE;
+        self.blasts
+            .iter()
+            .any(|(from, there)| live(*from) && far(*there, at) <= BLAST)
+    }
+
+    fn blast(&mut self, at: [f64; 3]) {
+        let now = self.ticks;
+        self.blasts.retain(|(from, _)| now - from <= FUSE);
+        // A held button asks every tick.
+        self.blasts.retain(|(_, there)| *there != at);
+        self.blasts.push((now, at));
     }
 
     /// How far a kill's animation is, 0 to 1.
@@ -94,23 +128,48 @@ impl Client {
     }
 }
 
+static PARTICLES: OnceLock<Vec<ParticleKey>> = OnceLock::new();
 static CLIENT: Mutex<Client> = Mutex::new(Client::NEW);
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn hit(host: &dyn ClientHost, target: EntityRef) {
-    let player = target
-        .kind(host)
-        .is_some_and(|kind| kind.id(host) == "minecraft:player");
-    // Hitting a dead body is no second kill.
-    let dead = target.is_alive(host) == Some(false);
-    let Some(at) = target.position(host).filter(|_| player && !dead) else {
+/// The next of a row of random numbers (xorshift64).
+fn next(random: &mut u64) -> u64 {
+    *random ^= *random << 13;
+    *random ^= *random >> 7;
+    *random ^= *random << 17;
+    *random
+}
+
+/// A random number from -1 to 1.
+fn roll(random: &mut u64) -> f64 {
+    (next(random) >> 40) as f64 / f64::from(1 << 23) - 1.0
+}
+
+fn far(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
+}
+
+fn is(host: &dyn ClientHost, entity: EntityRef, kind: &str) -> bool {
+    entity.kind(host).is_some_and(|own| own.id(host) == kind)
+}
+
+/// `target` is hit by this window's player. The server may say so once it is `dead` already.
+fn hit(host: &dyn ClientHost, target: EntityRef, dead: bool) {
+    if !is(host, target, "minecraft:player") {
+        return;
+    }
+    let Some(at) = target.position(host) else {
         return;
     };
     let mut client = lock(&CLIENT);
-    if client.me.is_some_and(|(me, _)| me == target.id()) {
+    // Hitting a body that is down is no second kill, and hurting yourself none at all.
+    let down = target.is_alive(host) == Some(false);
+    if down && (!dead || client.kills.contains_key(&target.id()))
+        || client.me.is_some_and(|(me, _)| me == target.id())
+    {
         return;
     }
     let tick = client.ticks;
@@ -148,51 +207,201 @@ fn soul(body: &Body, kill: &Kill, t: f32, camera: [f64; 3]) -> Vec<WorldQuad> {
     faces.collect()
 }
 
+/// What to hear and see of `kill` from its tick `from` to its tick `to`.
+fn play(host: &mut dyn ClientHost, kill: &Kill, from: u64, to: u64, random: &mut u64) {
+    let (sounds, puffs) = show::show(kill.play);
+    if host.setting_bool("sounds").unwrap_or(true) {
+        for (_, id, volume, pitch) in sounds.iter().filter(|sound| (from..=to).contains(&sound.0)) {
+            let id = format!("minecraft:{id}");
+            let sound = SoundPlay::at(&id, SoundSource::Players, kill.at)
+                .with_volume(*volume)
+                .with_pitch(*pitch);
+            let _ = host.play_local_sound(&sound, 0);
+        }
+    }
+    let Some(particles) = PARTICLES
+        .get()
+        .filter(|_| host.setting_bool("effects").unwrap_or(true))
+    else {
+        return;
+    };
+    let t = to as f32 / LENGTH;
+    let body = Body::new(&moves::pose(kill.play, t), &AT_REST, t);
+    let middle = in_world(body.middle(), kill.at, kill.yaw);
+    for (first, last, bit, count, way) in puffs.iter().chain([&show::LAST]) {
+        if to < *first || from > *last {
+            continue;
+        }
+        let options = ParticleOptions::simple(particles[*bit as usize]);
+        for _ in 0..*count {
+            let [x, y, z] = std::array::from_fn(|_| roll(random));
+            let round = |wide: f64| [middle[0] + x * wide, middle[1] + y, middle[2] + z * wide];
+            let (at, mut flies) = match *way {
+                Way::Burst(fast) => (middle, [x * fast, y * fast, z * fast]),
+                Way::Ring(fast) => {
+                    let (sin, cos) = (x * std::f64::consts::PI).sin_cos();
+                    let at = [
+                        middle[0] + cos * 0.4,
+                        kill.at[1] + 0.1,
+                        middle[2] + sin * 0.4,
+                    ];
+                    (at, [cos * fast, 0.02, sin * fast])
+                }
+                Way::Around(fast) => (round(0.7), [0.0, fast, 0.0]),
+                Way::Under => (
+                    [middle[0] + x * 0.2, middle[1] - 0.9, middle[2] + z * 0.2],
+                    [x * 0.03, -0.12, z * 0.03],
+                ),
+            };
+            // A note's colour is how fast it flies along x.
+            if *bit == Bit::Note {
+                flies = [(x + 1.0) / 2.0, 0.0, 0.0];
+            }
+            host.add_particle(&options, at, flies);
+        }
+    }
+    if kill.play == Move::Fireworks && (from..=to).contains(&17) {
+        let explosion = |shape, colors: &[u32]| FireworkExplosion {
+            shape,
+            colors: colors.to_vec(),
+            fade_colors: vec![0xFFFFFF],
+            trail: true,
+            twinkle: true,
+        };
+        host.create_fireworks(&FireworksRequest {
+            at: middle,
+            velocity: [0.0; 3],
+            explosions: vec![
+                explosion(FireworkShape::LargeBall, &[0x3F8CFF, 0x7FD4FF, 0xB05CFF]),
+                explosion(FireworkShape::Star, &[0xFFD23F, 0xFF5C8A]),
+            ],
+            // Its sounds are among the animation's.
+            audible: false,
+        });
+    }
+}
+
 #[derive(Default)]
 struct PapillonKill;
 
 #[mod_api::horizon_mod]
 impl Hooks for PapillonKill {
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        for key in ["own", "sounds", "effects"] {
+            let label = format!("papillon_kill.setting.{key}");
+            let tooltip = format!("{label}.tooltip");
+            // A refused setting leaves it on.
+            let _ = r.register_setting(SettingSpec::toggle(key, label, true).tooltip(tooltip));
+        }
+        // Either choice opens it: settings have no buttons.
+        let open = "papillon_kill.setting.discord.open";
+        let discord = SettingSpec::choice("discord", "papillon_kill.setting.discord", [open; 2], 0)
+            .tooltip("papillon_kill.setting.discord.tooltip");
+        let _ = r.register_setting(discord);
+        let _ = PARTICLES.set(show::BITS.iter().map(|id| r.particle_key(id)).collect());
+    }
+
+    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
+        if event.key == "discord" {
+            host.open_url(DISCORD);
+        }
+    }
+
     fn client_attack_target(
         &self,
         host: &mut dyn ClientHost,
         event: &mut ClientAttackTargetEvent<'_>,
     ) -> Flow {
         for target in event.targets.iter() {
-            hit(&*host, *target);
+            hit(&*host, *target, false);
+            if is(&*host, *target, "minecraft:end_crystal")
+                && let Some(at) = target.position(&*host)
+            {
+                lock(&CLIENT).blast(at);
+            }
         }
         Flow::Continue
     }
 
-    /// Arrows and the like, which no click tells of.
+    /// A click on a respawn anchor or a bed may blow it up, and no server says who did.
+    fn client_click_input(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ClientClickInputEvent,
+    ) -> Option<ClickInput> {
+        let ClickInput {
+            use_clicks,
+            use_down,
+            ..
+        } = event.vanilla;
+        if (use_clicks > 0 || event.held_repeat && use_down)
+            && let Some(CrosshairTarget::Block { pos, state, .. }) = host.crosshair_target()
+        {
+            let id = state.block().id(&*host);
+            if id == "minecraft:respawn_anchor" || id.ends_with("_bed") {
+                let at = [pos.x, pos.y, pos.z].map(|at| f64::from(at) + 0.5);
+                lock(&CLIENT).blast(at);
+            }
+        }
+        None
+    }
+
+    /// Arrows, explosions and the like, which no click tells of.
     fn client_living_hurt(&self, host: &mut dyn ClientHost, event: &mut ClientLivingHurtEvent) {
         let me = lock(&CLIENT).me.map(|(me, _)| me);
-        let by = event.causing_entity.map(|by| by.id());
-        if by.is_some() && by == me {
-            hit(&*host, event.entity);
+        let mine = match event.causing_entity {
+            Some(by) => Some(by.id()) == me,
+            // Many servers don't say whose explosion it was.
+            None => {
+                let at = event.entity.position(&*host);
+                at.is_some_and(|at| lock(&CLIENT).blown_up(at))
+            }
+        };
+        if mine {
+            hit(&*host, event.entity, true);
         }
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
-        let host: &dyn ClientHost = &*host;
-        let me = host.local_player().and_then(|player| {
-            let me = player.entity();
-            Some((me.id(), me.position(host)?))
-        });
+        let own = host.setting_bool("own").unwrap_or(true) && host.on(ID);
+        let world = host;
+        let host: &dyn ClientHost = &*world;
+        let player = host.local_player().map(|player| player.entity());
+        let me = player.and_then(|me| Some((me.id(), me.position(host)?)));
+        let dead = player.is_some_and(|me| me.is_alive(host) == Some(false));
+        let yaw = player
+            .and_then(|me| me.rotation(host))
+            .map_or(0.0, |look| look[0]);
         let mut client = lock(&CLIENT);
         client.ticks += 1;
         let now = client.ticks;
         let stayed = match (client.me, me) {
-            (Some((_, from)), Some((_, to))) => {
-                let far: f64 = (0..3).map(|i| (to[i] - from[i]).powi(2)).sum();
-                far <= TELEPORT * TELEPORT
-            }
+            (Some((_, from)), Some((_, to))) => far(from, to) <= TELEPORT,
             _ => false,
         };
         client.me = me;
         if !stayed {
             client.hits.clear();
             client.kills.clear();
+            client.blasts.clear();
+        }
+        if !dead {
+            client.died = false;
+            // Unless you changed it yourself since.
+            if let Some(view) = client.camera.take()
+                && host.camera_type() == CameraType::ThirdPersonBack
+            {
+                host.set_camera_type(view);
+            }
+        } else if let Some((id, at)) = me.filter(|_| own && !client.died) {
+            client.died = true;
+            client.kill(id, Hit { tick: now, at, yaw }, true);
+            // From inside your own head there would be nothing to see.
+            let view = host.camera_type();
+            if view.is_first_person() {
+                client.camera = Some(view);
+                host.set_camera_type(CameraType::ThirdPersonBack);
+            }
         }
 
         for (id, mut hit) in std::mem::take(&mut client.hits) {
@@ -211,7 +420,8 @@ impl Hooks for PapillonKill {
                 _ => {}
             }
         }
-        let Client { kills, .. } = &mut *client;
+        let Client { kills, random, .. } = &mut *client;
+        let mut random = *random;
         kills.retain(|_, kill| (now - kill.start) as f32 <= LENGTH);
         for (id, kill) in kills.iter_mut() {
             // A body knocked back still flies: its shape goes on from there.
@@ -223,14 +433,34 @@ impl Hooks for PapillonKill {
                 kill.at = at;
             }
         }
+        let shown = host.on(ID);
+        let mut playing = Vec::new();
+        for kill in kills.values_mut() {
+            let to = now - kill.start;
+            if shown && kill.next <= to {
+                playing.push((*kill, kill.next, to));
+                kill.next = to + 1;
+            }
+        }
+        drop(client);
+        if playing.is_empty() {
+            return;
+        }
+        for (kill, from, to) in playing {
+            play(world, &kill, from, to, &mut random);
+        }
+        lock(&CLIENT).random = random;
     }
 
     fn client_player_logging_out(
         &self,
-        _: &mut dyn ClientHost,
+        host: &mut dyn ClientHost,
         _: &mut ClientPlayerLoggingOutEvent,
     ) {
-        *lock(&CLIENT) = Client::NEW;
+        let camera = std::mem::replace(&mut *lock(&CLIENT), Client::NEW).camera;
+        if let Some(view) = camera {
+            host.set_camera_type(view);
+        }
     }
 
     fn set_player_pose(&self, host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
@@ -238,6 +468,16 @@ impl Hooks for PapillonKill {
         let mut client = lock(&CLIENT);
         if let Some(hit) = client.hits.get_mut(&player.id) {
             hit.yaw = player.body_yaw;
+        }
+        // Blown up by you, though the server only said that they are dead.
+        if (1..=3).contains(&player.death_time)
+            && !event.who.local
+            && !client.kills.contains_key(&player.id)
+            && let Some(at) = host.entity(player.id).and_then(|them| them.position(host))
+            && client.blown_up(at)
+        {
+            let (tick, yaw) = (client.ticks, player.body_yaw);
+            client.kill(player.id, Hit { tick, at, yaw }, true);
         }
         let Some(kill) = client.kills.get(&player.id).copied() else {
             return;
@@ -341,6 +581,7 @@ impl Hooks for PapillonKill {
                 at,
                 yaw: 0.0,
                 posed: Some(start),
+                next: 0,
             };
             client.kills.insert(me, kill);
         }

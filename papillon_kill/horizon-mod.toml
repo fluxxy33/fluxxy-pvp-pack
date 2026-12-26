@@ -1,7 +1,7 @@
 id = "papillon_kill"
 name = "Papillon Kill Animations"
-version = "1.0.0"
-description = "Kill a player and their body plays one of 28 animations, at random."
+version = "1.1.0"
+description = "Kill a player and their body plays one of 44 animations, at random, with sounds and effects."
 authors = ["fluxxy33"]
 license = "MIT"
 homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/papillon_kill"
@@ -10,5 +10,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "225931e371ff51e1473aa753903bdc3fcc2487fe1eec5344693f02ee37878e60ea79971e560464f52f72cb72ec9587ed80ddc1e01e375fcd89be92363c0d8737"
+sha512 = "15222b1c2234367b47d6dd9b7ee65b4862823e33eb859a7abf3681dbce6078f38bc72cb2dd33d78caab5623440abe8acd24bd17331975bd0cc7635157340dbcc"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

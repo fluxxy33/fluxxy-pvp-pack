@@ -184,6 +184,11 @@ impl Body {
             .after(Rigid::shift([0.0, -MIDDLE, 0.0]))
     }
 
+    /// Its middle, wherever it has gone.
+    pub fn middle(&self) -> [f32; 3] {
+        self.whole().apply([0.0, MIDDLE, 0.0])
+    }
+
     /// Each stiff half of the model with where it is.
     fn halves(&self) -> impl Iterator<Item = (Rigid, Box3)> {
         let whole = self.whole();
