@@ -439,6 +439,11 @@ fn end(host: &mut dyn ServerHost, uuid: u128, damage: f32) {
     let Some(flight) = lock(&SERVER).flights.remove(&uuid) else {
         return;
     };
+    // Wherever they are by now, too far for the news of the parked plane perhaps.
+    if let (Some(pilot), Some(token)) = (host.player(uuid), GONE.get()) {
+        let plane = wire(flight.plane);
+        let _ = token.send(host, pilot, &Gone { plane });
+    }
     if let Some(plane) = host.entity(flight.plane) {
         let _ = plane.set_rotation(host, flight.stands.yaw, 0.0);
         park(host, plane);

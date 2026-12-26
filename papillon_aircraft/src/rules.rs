@@ -76,8 +76,9 @@ impl Plane {
     pub fn hit(&mut self, moved: [f64; 3]) -> f32 {
         let (wanted, got) = (across(self.asked), across(moved));
         let landed = self.asked[1] < 0.0 && moved[1] > self.asked[1] + 1e-3;
+        // Up a slab, or lifted: only the fall that was stopped counts.
         let drop = if landed {
-            moved[1] - self.asked[1]
+            moved[1].min(0.0) - self.asked[1]
         } else {
             0.0
         };
@@ -258,6 +259,12 @@ mod tests {
         slow.fly(Keys::default(), [0.0, 0.0], true);
         assert_eq!(slow.hit([0.0, 0.0, 0.0]), 0.0);
         assert_eq!(slow.speed, 0.0);
+
+        // Nor does a slab on the way, which lifts it.
+        let mut rolling = Plane::facing(0.0);
+        rolling.speed = 0.3;
+        let step = rolling.fly(FULL, [0.0, 0.0], true);
+        assert_eq!(rolling.hit([step[0], 0.5, step[2]]), 0.0);
 
         let mut dive = Plane::facing(0.0);
         (dive.speed, dive.pitch) = (1.5, 70.0);
