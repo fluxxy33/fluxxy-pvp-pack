@@ -7,3 +7,5 @@ Mods for [Horizon](https://github.com/horizon-rust/horizon), as WebAssembly `.hm
 - [Papillon Kill Animations](papillon_kill): the player you kill plays one of 28 animations, at random.
 
 Each folder is its own project. The `papillon` workflow on `main` builds, signs and publishes them. MIT.
+
+**Discord:** https://discord.com/invite/K5HhUzF38W

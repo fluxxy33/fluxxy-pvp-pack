@@ -11,6 +11,8 @@ A Horizon mod (WebAssembly) with one compass that finds the nearest **biome** or
 
 It works in the Overworld, the Nether and the End, and with the biomes and structures data packs and other mods add.
 
+**Discord:** https://discord.com/invite/K5HhUzF38W
+
 ## How far it looks
 
 Biomes: 6,400 blocks around you. Structures: about 10,000 blocks, on the grid each structure is placed on; strongholds

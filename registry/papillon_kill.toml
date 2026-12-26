@@ -15,6 +15,8 @@ game's. Some servers disallow mods of any kind: check their rules first.
 
 An original mod: its code, animations and art are its own. A WebAssembly mod: install it from the launcher's Mods page,
 with nothing to build.
+
+**Discord:** https://discord.com/invite/K5HhUzF38W
 """
 authors = ["fluxxy33"]
 owners = ["fluxxy33"]

@@ -25,6 +25,8 @@ follow each other in three-step combos, each with its own animation.
 Spears keep the game's own jab and charge. Swords, axes and hoes are found by their item tag, so other mods' weapons
 work when they carry it.
 
+**Discord:** https://discord.com/invite/K5HhUzF38W
+
 ## Multiplayer
 
 The arcs work only where the **server** has the mod: single player, LAN worlds, and servers that install it. On a server

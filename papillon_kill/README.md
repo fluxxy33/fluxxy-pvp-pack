@@ -23,6 +23,8 @@ for one by its number.
   killed, and the shape plays the whole animation. One who leaves the game right then does too.
 - Players only: monsters and animals die as ever.
 
+**Discord:** https://discord.com/invite/K5HhUzF38W
+
 ## Multiplayer
 
 It works on any server and only on your own screen: nothing is sent, and hits, reach and timing are the game's. Some
