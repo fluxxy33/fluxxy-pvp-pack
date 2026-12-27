@@ -358,6 +358,52 @@ def big_plane():
     return rimmed(cells | dict.fromkeys(edge, INK) | blade)
 
 
+STONE = [(98, 96, 62), (140, 138, 92), (180, 180, 122), (212, 214, 156), (234, 236, 186), (248, 250, 214)]
+VOID = [(10, 6, 30), (26, 14, 62), (52, 26, 104), (88, 44, 156), (134, 74, 206), (190, 128, 244)]
+JADE = [(8, 44, 48), (14, 84, 80), (28, 132, 112), (62, 180, 142), (128, 224, 178), (206, 252, 222)]
+
+
+def eye():
+    cells = {}
+    for x in range(18):
+        for y in range(18):
+            dx, dy = x - 8.5, y - 8.5
+            far = math.hypot(dx, dy)
+            if far < 9:
+                pupil = abs(dx) < 2.4 - abs(dy) * 0.34
+                cells[x, y] = INK if pupil else shade(JADE, 0.62 - (dx + dy) * 0.045, x, y)
+    cells |= {(5, 4): (255, 255, 255), (6, 4): (206, 252, 222), (5, 5): (206, 252, 222)}
+    return outlined(cells)
+
+
+def portal():
+    """The End's gate from above: end stone all round, twelve eyes in it, the void and its stars inside."""
+    cells = {}
+    for x in range(N):
+        for y in range(N):
+            dx, dy = x - 59.5, y - 59.5
+            far = math.hypot(dx, dy)
+            turn = math.degrees(math.atan2(dx, -dy)) % 360
+            if far > 57.5:
+                continue
+            if far > 40:
+                lit = -(dx + dy) / (far * 2 ** 0.5)
+                cells[x, y] = shade(STONE, 0.52 + 0.3 * lit * (1 if far > 49 else -1), x, y)
+                gap = min(abs(turn - a) for a in range(15, 376, 30)) * math.pi / 180 * far
+                near = min(abs(turn - a) for a in range(0, 361, 30)) * math.pi / 180 * far
+                orb = math.hypot(near, far - 49)
+                if gap < 0.8 or far < 41.5:
+                    cells[x, y] = INK
+                elif orb < 5.6:
+                    cells[x, y] = INK if orb > 4.4 or near < 1 and orb < 3.4 else shade(JADE, 0.85 - orb * 0.12, x, y)
+            else:
+                swirl = 0.5 + 0.5 * math.sin(math.radians(turn) * 3 + far * 0.22)
+                cells[x, y] = shade(VOID, 0.12 + 0.5 * swirl * (far / 40) + 0.22 * (1 - far / 40), x, y)
+                if (x * 73 + y * 151 + x * y) % 97 == 0:
+                    cells[x, y] = (206, 252, 222) if x % 2 else (240, 210, 255)
+    return rimmed(cells)
+
+
 def icon(back, sign, at, middle=False):
     img = Image.new("RGBA", (N, N))
     px = img.load()
@@ -386,6 +432,7 @@ def main():
         ("compass", big_compass(), compass(), (28, 30), False),
         ("combat", crossed, sword(), (28, 30), True),
         ("aircraft", big_plane(), plane(), (28, 30), False),
+        ("end", portal(), eye(), (28, 30), False),
         ("kill", big_skull(), skull(), (28, 5), False),
     ]:
         icon(back, sign, at, middle).save(TOOLS.parent / f"papillon_{mod}" / "icon.png", optimize=True)

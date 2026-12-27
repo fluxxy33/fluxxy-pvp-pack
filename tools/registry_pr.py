@@ -7,6 +7,14 @@ import urllib.parse
 
 mod, verb, version, file, branch, note = sys.argv[1:7]
 kind = "new mod" if verb == "Add" else f"update to {version}"
+origin = (
+    "It is a Rust rewrite of End Awakening, my own Java mod: nobody else's work is in it. A native mod: "
+    f"the build proof is in https://github.com/fluxxy33/fluxxy-pvp-pack/blob/papillon/{mod}/VALIDATION.md and in the "
+    "runs of https://github.com/fluxxy33/fluxxy-pvp-pack/actions/workflows/papillon.yml."
+    if mod == "papillon_end"
+    else "It is not a port: an original mod that shares only its idea with Java mods and copies nothing of theirs "
+    "(no source, textures, models, sounds, icons or language text)."
+)
 body = f"""**Project:** {mod}, {kind}
 
 **File:** https://github.com/fluxxy33/fluxxy-pvp-pack/releases/download/{mod}-{version}/{file}
@@ -18,7 +26,7 @@ body = f"""**Project:** {mod}, {kind}
 - [x] The `source` link has the code this file was built from.
 - [x] I ran `cargo horizon-mod check <file>` and it passed.
 
-It is not a port: an original mod that shares only its idea with Java mods and copies nothing of theirs (no source, textures, models, sounds, icons or language text).
+{origin}
 
 {note}"""
 query = urllib.parse.urlencode({"expand": 1, "title": f"{verb} {mod} {version}", "body": body}, quote_via=urllib.parse.quote)
