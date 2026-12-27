@@ -477,14 +477,14 @@ def data():
 
 
 NAMES = {
-    "generator.{}.{}": ("Papillon End", "Papillon End"),
+    "generator.{}.{}": ("Papillon End Update", "Papillon End Update"),
     "entity.{}.errant_smith": ("Wanderer Smith", "Errant forgeron"),
     "entity.{}.errant_gardener": ("Wanderer Gardener", "Errant jardinier"),
     "item.{}.builder_colossus_spawn_egg": ("Builders' Colossus Spawn Egg", "Œuf d'apparition de colosse des Bâtisseurs"),
     "item.{}.errant_smith_spawn_egg": ("Wanderer Smith Spawn Egg", "Œuf d'apparition d'Errant forgeron"),
     "item.{}.errant_gardener_spawn_egg": ("Wanderer Gardener Spawn Egg", "Œuf d'apparition d'Errant jardinier"),
     "item.{}.crystal_shard": ("Crystal Shard", "Éclat de cristal"),
-    "gamerule.category.{}.{}": ("Papillon End", "Papillon End"),
+    "gamerule.category.{}.{}": ("Papillon End Update", "Papillon End Update"),
     "gamerule.{}.kept_items_percent": ("Items kept on death (%)", "Objets gardés à la mort (%)"),
     "gamerule.{}.kept_items_percent.description": ("Share of the inventory's stacks players keep when they die",
                                                     "Part des piles de l'inventaire que les joueurs gardent en mourant"),
@@ -509,7 +509,7 @@ NAMES = {
     "filled_map.{}.errant_town": ("Giant Town Map", "Carte de ville géante"),
     "advancements.{}.town.title": ("City Lights", "Les lumières de la ville"),
     "advancements.{}.town.description": ("Find a giant Wanderer town, spread over nine islands", "Trouve une ville géante d'Errants, étalée sur neuf îles"),
-    "advancements.{}.root.title": ("Papillon End", "Papillon End"),
+    "advancements.{}.root.title": ("Papillon End Update", "Papillon End Update"),
 }
 
 
@@ -517,7 +517,7 @@ def names():
     """Names of what this version adds, and its own title."""
     for index, code in enumerate(("en_us", "fr_fr")):
         path = ASSETS / NEW / "lang" / f"{code}.json"
-        lang = json.loads(path.read_text(encoding="utf-8").replace("End Awakening", "Papillon End"))
+        lang = json.loads(path.read_text(encoding="utf-8").replace("End Awakening", "Papillon End Update"))
         lang.update({key.format(NEW, NEW): value[index] for key, value in NAMES.items()})
         write(path, dict(sorted(lang.items())))
     # The game's own bow and bud, with our textures.

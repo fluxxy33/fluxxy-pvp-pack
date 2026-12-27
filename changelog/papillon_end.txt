@@ -1,1 +1,1 @@
-First release: seven End biomes, builder cities and giant towns, six giant dungeons with their bosses, relics, gear above netherite, the Dawn dimension and a guide book in twelve steps. Native, build proof in VALIDATION.md.
+The mod is now called Papillon End Update. Nothing else changes: same id, so your worlds and settings carry on.

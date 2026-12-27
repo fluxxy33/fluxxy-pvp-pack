@@ -1,4 +1,4 @@
-"""Draws every block and item texture of Papillon End from scratch, from palettes and simple shapes.
+"""Draws every block and item texture of Papillon End Update from scratch, from palettes and simple shapes.
 
     python3 tools/textures.py            (after tools/convert.py, which clears assets/)
 

@@ -1,4 +1,4 @@
-# Papillon End
+# Papillon End Update
 
 A Horizon mod (native) that wakes the End up: seven lands with their own rock, plants and monsters, the Builders'
 cities, relics, six bosses and a second world, the Dawn. It is the Horizon version of End Awakening, a Java mod by the
@@ -22,7 +22,7 @@ same author, rewritten in Rust.
 
 ## Before you play
 
-- **The new End biomes need a new world** made with the world type **Papillon End** (Create World, More; on a server,
+- **The new End biomes need a new world** made with the world type **Papillon End Update** (Create World, More; on a server,
   `level-type=papillon_end:papillon_end`). In another world you still get the cities, ruins, ores and the Dawn, in End
   chunks nobody has visited yet.
 - Players and the server need the same version of the mod.

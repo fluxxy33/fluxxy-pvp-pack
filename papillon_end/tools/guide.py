@@ -28,9 +28,9 @@ CHAPTERS = [
             "les boss beaucoup plus faciles.",
             "To finish the mod you need steps 2, 4, 8, 9, 10 and 12. Steps 3, 6 and 7 are extra, but they make the bosses much easier.")),
         (None, ("Bon à savoir", "Good to know"), (
-            "Quand tu meurs, tu gardes 40 % de tes piles d'objets. Tes progrès (touche L, onglet Papillon End) montrent où tu en es. "
+            "Quand tu meurs, tu gardes 40 % de tes piles d'objets. Tes progrès (touche L, onglet Papillon End Update) montrent où tu en es. "
             "Livre perdu ? Livre + œil de l'Ender.",
-            "When you die you keep 40% of your item stacks. Your advancements (L key, Papillon End tab) show how far you are. "
+            "When you die you keep 40% of your item stacks. Your advancements (L key, Papillon End Update tab) show how far you are. "
             "Lost this book? Book + eye of ender.")),
     ]),
     step("step1", P + "ender_shard", ("1. Les éclats d'ender", "1. Ender shards"),

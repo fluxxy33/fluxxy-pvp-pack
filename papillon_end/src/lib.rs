@@ -1,4 +1,4 @@
-//! Papillon End: new lands, builders, bosses and relics for the End, and the Dawn beyond it.
+//! Papillon End Update: new lands, builders, bosses and relics for the End, and the Dawn beyond it.
 use mod_api::{
     self, BlockAnimateTickEvent, ClientHost, Despawn, EnderEntityTeleportEvent, EntityInteractEvent, EntityJoinLevelEvent,
     EntityLeaveLevelEvent, EntityMobGriefingEvent, EntityShootBowEvent, Flow, Hooks, Host, HostSide, InteractionResult, LevelRandomHost,

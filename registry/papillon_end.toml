@@ -1,9 +1,9 @@
 id = "papillon_end"
 kind = "native-mod"
-name = "Papillon End"
+name = "Papillon End Update"
 summary = "Seven End biomes, giant towns, six giant dungeons with their bosses, relics and a second world, the Dawn."
 description = """
-**Papillon End** gives you a reason to stay in the End once the dragon is dead.
+**Papillon End Update** gives you a reason to stay in the End once the dragon is dead.
 
 - **Seven biomes**: giant chorus forest, crystal fields, void marsh, obsidian desert, star glacier, amber grove and ember
   wastes, each with its own rock, plants and monsters.
@@ -18,7 +18,7 @@ description = """
 - **The Codex**, a guide you get when you enter the End: twelve steps in order, how to beat each boss, and the way through
   each dungeon.
 
-**The new End biomes need a new world** made with the world type **Papillon End** (Create World, More; on a server,
+**The new End biomes need a new world** made with the world type **Papillon End Update** (Create World, More; on a server,
 `level-type=papillon_end:papillon_end`). In a world you already have you still get the cities, towns, dungeons, ores and the
 Dawn, in End chunks nobody has visited yet.
 
