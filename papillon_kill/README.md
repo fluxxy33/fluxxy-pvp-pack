@@ -28,7 +28,7 @@ for one by its number.
 - **Options > Mods > Papillon Kill Animations > Config** turns off your own death, the sounds or the effects, and has the
   Discord link.
 - The body keeps its skin, armour and items. The game removes it after a second: a glowing violet shape of it then ends
-  the animation, which lasts a second and a half.
+  the animation, which lasts three seconds.
 - Many PvP servers show no death. It is your kill too when, after your hit, the player is gone within 3 seconds, or when,
   within a second of it, they become a spectator, turn invisible or are taken far away, or the server's chat names you both.
   The shape then plays the whole animation. One who leaves the game right then counts too.

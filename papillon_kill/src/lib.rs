@@ -19,7 +19,9 @@ const ID: &str = "papillon_kill";
 const COMMAND: &str = "papillonkill";
 const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// An animation, in ticks.
-const LENGTH: f32 = 30.0;
+const LENGTH: f32 = 60.0;
+/// The ticks each beat of `show` lasts.
+const BEAT: u64 = 2;
 /// A death this many ticks after your last hit is your kill, as the game counts it.
 const CREDIT: u64 = 100;
 /// So is a player who is gone this soon after it: how servers that show no death take the loser away.
@@ -261,6 +263,11 @@ fn soul(body: &Body, kill: &Kill, t: f32, camera: [f64; 3]) -> Vec<WorldQuad> {
 
 /// What to hear and see of `kill` from its tick `from` to its tick `to`.
 fn play(host: &mut dyn ClientHost, kill: &Kill, from: u64, to: u64, random: &mut u64) {
+    let t = to as f32 / LENGTH;
+    let (from, to) = (from.div_ceil(BEAT), to / BEAT);
+    if from > to {
+        return;
+    }
     let (sounds, puffs) = show::show(kill.play);
     if host.setting_bool("sounds").unwrap_or(true) {
         for (_, id, volume, pitch) in sounds.iter().filter(|sound| (from..=to).contains(&sound.0)) {
@@ -277,7 +284,6 @@ fn play(host: &mut dyn ClientHost, kill: &Kill, from: u64, to: u64, random: &mut
     else {
         return;
     };
-    let t = to as f32 / LENGTH;
     let body = Body::new(&moves::pose(kill.play, t), &AT_REST, t);
     let middle = in_world(body.middle(), kill.at, kill.yaw);
     for (first, last, bit, count, way) in puffs.iter().chain([&show::LAST]) {

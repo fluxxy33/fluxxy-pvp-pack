@@ -161,7 +161,7 @@ fn wave(t: f32, turns: f32) -> f32 {
     (t * turns * TAU).sin()
 }
 
-/// The body in `play` at `t`, 0 to 1. The game removes a dead body two thirds of the way.
+/// The body in `play` at `t`, 0 to 1. The game removes a dead body a third of the way.
 pub fn pose(play: Move, t: f32) -> Pose {
     let mut p = STANDING;
     match play {

@@ -564,7 +564,7 @@ fn from_the_hit_to_the_animation() {
     world.tick(2);
     let soul = world.soul();
     assert!(!soul.is_empty() && lock(&CLIENT).kills[&10].at[0] == 1.5);
-    world.tick(10);
+    world.tick(40);
     assert!(world.soul().is_empty() && lock(&CLIENT).kills.is_empty());
 
     // The killer stays where they are, and the victim comes back elsewhere, with the same id.

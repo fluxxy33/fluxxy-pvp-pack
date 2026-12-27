@@ -1,10 +1,10 @@
-//! What is heard and seen around each animation: the game's own sounds and particles, by the tick.
+//! What is heard and seen around each animation: the game's own sounds and particles, by the beat: 30 in each.
 
 use crate::moves::Move;
 
-/// The tick it plays at, the game's sound, its volume and its pitch.
+/// The beat it plays at, the game's sound, its volume and its pitch.
 pub type Sound = (u64, &'static str, f32, f32);
-/// The first and the last tick, which particle, how many a tick, and how they fly.
+/// The first and the last beat, which particle, how many a beat, and how they fly.
 pub type Puff = (u64, u64, Bit, u32, Way);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
