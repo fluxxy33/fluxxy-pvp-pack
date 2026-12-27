@@ -20,7 +20,7 @@ twice in a row, each with its own sounds and effects. When you die, so does your
 **See them without a fight**: press F5 and type `/papillonkill` for the next one on your own body, or `/papillonkill 12`
 for one by its number.
 
-- It is your kill when the player dies within 5 seconds of your last hit, by hand or by arrow.
+- It is your kill when the player dies within 5 seconds of your last hit, whatever you held: a sword, a mace, a block, nothing at all or a bow.
 - **Explosions count**: an end crystal you hit, or a respawn anchor or bed you click, within a second of it. Servers often
   don't say whose explosion it was, so near one of yours the death is taken as yours.
 - **Your own death**: the view goes behind you to show it, and comes back when you respawn.
@@ -29,8 +29,9 @@ for one by its number.
   Discord link.
 - The body keeps its skin, armour and items. The game removes it after a second: a glowing violet shape of it then ends
   the animation, which lasts a second and a half.
-- Many PvP servers show no death and take the loser away at once. A player gone within a second of your hit counts as
-  killed, and the shape plays the whole animation. One who leaves the game right then does too.
+- Many PvP servers show no death. It is your kill too when, after your hit, the player is gone within 3 seconds, or when,
+  within a second of it, they become a spectator, turn invisible or are taken far away, or the server's chat names you both.
+  The shape then plays the whole animation. One who leaves the game right then counts too.
 - Players only: monsters and animals die as ever.
 
 **Discord:** https://discord.com/invite/K5HhUzF38W

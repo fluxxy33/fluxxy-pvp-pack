@@ -23,7 +23,9 @@ const LENGTH: f32 = 30.0;
 /// A death this many ticks after your last hit is your kill, as the game counts it.
 const CREDIT: u64 = 100;
 /// So is a player who is gone this soon after it: how servers that show no death take the loser away.
-const GONE: u64 = 20;
+const GONE: u64 = 60;
+/// Further than a pearl thrown in a fight goes: the server took them away.
+const TAKEN: f64 = 24.0;
 /// Ticks an explosion you set off has to hurt someone: the way to the server and back.
 const FUSE: u64 = 20;
 /// As far as a respawn anchor's or an end crystal's explosion hurts.
@@ -39,6 +41,38 @@ struct Hit {
     tick: u64,
     at: [f64; 3],
     yaw: f32,
+    look: Look,
+}
+
+/// What a server shows of another player, to tell a death it hides. It shows neither their health
+/// nor their armour to a mod.
+#[derive(Clone, Copy, Debug, Default)]
+struct Look {
+    spectator: bool,
+    invisible: bool,
+}
+
+impl Look {
+    fn at(host: &dyn ClientHost, entity: EntityRef) -> Self {
+        let mode = || {
+            let name = entity.name(host)?;
+            let tab = host.client_session().client_tab_list()?;
+            let entry = tab.entries.iter().find(|entry| entry.name == name)?;
+            Some(entry.game_mode)
+        };
+        Self {
+            spectator: mode() == Some(GameMode::Spectator),
+            invisible: host
+                .client_entity_flags(entity)
+                .is_some_and(|flags| flags.invisible),
+        }
+    }
+
+    /// Whether someone who looked like `self` when you hit them and now looks like `now` has died
+    /// since, though the server keeps them alive: a spectator, hidden, or taken `moved` blocks away.
+    fn died(self, now: Self, moved: f64) -> bool {
+        now.spectator && !self.spectator || now.invisible && !self.invisible || moved > TAKEN
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -164,6 +198,7 @@ fn hit(host: &dyn ClientHost, target: EntityRef, dead: bool) {
     let Some(at) = target.position(host) else {
         return;
     };
+    let look = Look::at(host, target);
     let mut client = lock(&CLIENT);
     // Hitting a body that is down is no second kill, and hurting yourself none at all.
     let down = target.is_alive(host) == Some(false);
@@ -174,7 +209,24 @@ fn hit(host: &dyn ClientHost, target: EntityRef, dead: bool) {
     }
     let tick = client.ticks;
     let yaw = client.hits.get(&target.id()).map_or(0.0, |hit| hit.yaw);
-    client.hits.insert(target.id(), Hit { tick, at, yaw });
+    client.hits.insert(
+        target.id(),
+        Hit {
+            tick,
+            at,
+            yaw,
+            look,
+        },
+    );
+}
+
+/// Whether `line` names both players, as a server's "Steve was slain by Alex" does.
+fn names_both(line: &str, one: &str, other: &str) -> bool {
+    let says = |name: &str| {
+        line.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .any(|word| word == name)
+    };
+    says(one) && says(other)
 }
 
 /// Where a point of the model is in the world, for a body at `at` facing `yaw`.
@@ -362,6 +414,33 @@ impl Hooks for PapillonKill {
         }
     }
 
+    /// Many servers say who killed whom, and show nothing else of it.
+    fn client_chat_received(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut ClientChatReceivedEvent<'_>,
+    ) -> Flow {
+        if !event.system || event.overlay {
+            return Flow::Continue;
+        }
+        let (now, hits) = {
+            let client = lock(&CLIENT);
+            (client.ticks, client.hits.clone())
+        };
+        let fresh = hits.into_iter().filter(|(_, hit)| now - hit.tick <= FUSE);
+        let mine = host.local_player().and_then(|me| me.entity().name(host));
+        let line = event.message.plain();
+        for (id, hit) in fresh {
+            let them = host.entity(id).and_then(|them| them.name(host));
+            if let (Some(me), Some(them)) = (&mine, &them)
+                && names_both(&line, me, them)
+            {
+                lock(&CLIENT).kill(id, hit, false);
+            }
+        }
+        Flow::Continue
+    }
+
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         let own = host.setting_bool("own").unwrap_or(true) && host.on(ID);
         let world = host;
@@ -395,7 +474,14 @@ impl Hooks for PapillonKill {
             }
         } else if let Some((id, at)) = me.filter(|_| own && !client.died) {
             client.died = true;
-            client.kill(id, Hit { tick: now, at, yaw }, true);
+            let look = Look::default();
+            let hit = Hit {
+                tick: now,
+                at,
+                yaw,
+                look,
+            };
+            client.kill(id, hit, true);
             // From inside your own head there would be nothing to see.
             let view = host.camera_type();
             if view.is_first_person() {
@@ -408,14 +494,17 @@ impl Hooks for PapillonKill {
             let age = now - hit.tick;
             let seen = host.entity(id).and_then(|entity| {
                 let alive = entity.is_alive(host) != Some(false);
-                Some((entity.position(host)?, alive))
+                Some((entity.position(host)?, alive, Look::at(host, entity)))
             });
             match seen {
-                Some((at, true)) if age <= CREDIT => {
-                    hit.at = at;
+                Some((at, true, look)) if age <= FUSE && hit.look.died(look, far(hit.at, at)) => {
+                    client.kill(id, hit, false);
+                }
+                Some((at, true, look)) if age <= CREDIT => {
+                    (hit.at, hit.look) = (at, look);
                     client.hits.insert(id, hit);
                 }
-                Some((at, false)) if age <= CREDIT => client.kill(id, Hit { at, ..hit }, true),
+                Some((at, false, _)) if age <= CREDIT => client.kill(id, Hit { at, ..hit }, true),
                 None if age <= GONE => client.kill(id, hit, false),
                 _ => {}
             }
@@ -477,7 +566,14 @@ impl Hooks for PapillonKill {
             && client.blown_up(at)
         {
             let (tick, yaw) = (client.ticks, player.body_yaw);
-            client.kill(player.id, Hit { tick, at, yaw }, true);
+            let look = Look::default();
+            let hit = Hit {
+                tick,
+                at,
+                yaw,
+                look,
+            };
+            client.kill(player.id, hit, true);
         }
         let Some(kill) = client.kills.get(&player.id).copied() else {
             return;

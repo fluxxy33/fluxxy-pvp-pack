@@ -338,6 +338,9 @@ impl EffectsClientHost for World {
     }
 }
 impl ClientViewClientHost for World {
+    fn client_entity_flags(&self, _: EntityRef) -> Option<ClientEntityFlags> {
+        None
+    }
     fn camera_type(&self) -> CameraType {
         self.camera.get()
     }
@@ -377,6 +380,9 @@ impl KeysBackend for World {
     }
 }
 impl EntitiesBackend for World {
+    fn entity_name(&self, _: EntityRef) -> Option<String> {
+        None
+    }
     fn entity_position(&self, entity: EntityRef) -> Option<[f64; 3]> {
         if entity.id() == ME {
             return Some(self.me);
@@ -661,4 +667,42 @@ fn from_the_hit_to_the_animation() {
         times.iter().all(|times| (50..170).contains(times)),
         "{times:?}"
     );
+}
+
+#[test]
+fn a_death_the_server_hides_is_a_kill() {
+    let fighter = Look::default();
+    let spectator = Look {
+        spectator: true,
+        ..fighter
+    };
+    let hidden = Look {
+        invisible: true,
+        ..fighter
+    };
+    for (before, now, moved) in [
+        (fighter, spectator, 0.0),
+        (fighter, hidden, 0.0),
+        (fighter, fighter, 60.0),
+    ] {
+        assert!(before.died(now, moved), "{before:?} {now:?} {moved}");
+    }
+    // Fighting on: knocked back, a pearl, under a potion all along, and one that wears off.
+    for (before, now, moved) in [
+        (fighter, fighter, 0.5),
+        (fighter, fighter, 20.0),
+        (hidden, hidden, 1.0),
+        (hidden, fighter, 1.0),
+    ] {
+        assert!(!before.died(now, moved), "{before:?} {now:?} {moved}");
+    }
+    // What a server says of it.
+    for (line, both) in [
+        ("Alice was slain by Bob_1 using [Mace]", true),
+        ("\u{2694} Bob_1 \u{bb} Alice", true),
+        ("Alice joined the game", false),
+        ("Alice was slain by Bob_12", false),
+    ] {
+        assert_eq!(names_both(line, "Bob_1", "Alice"), both, "{line}");
+    }
 }
