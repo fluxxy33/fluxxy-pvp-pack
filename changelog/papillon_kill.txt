@@ -1,1 +1,1 @@
-Animations last twice as long: three seconds. Kills now play their animation on servers that show no death: when the loser is hidden, made a spectator, taken away, or named with you in the chat. Any weapon counts: sword, mace, a block or bare hands.
+Really at random: whatever the weapon, you see all 44 animations before one comes again, from one match to the next too. A totem of undying that saves you or the other player no longer plays an animation.

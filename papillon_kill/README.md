@@ -1,7 +1,7 @@
 # Papillon Kill Animations
 
-A Horizon mod (WebAssembly): kill a player, and their body plays one of **44 animations**, at random and never the same
-twice in a row, each with its own sounds and effects. When you die, so does yours.
+A Horizon mod (WebAssembly): kill a player, and their body plays one of **44 animations**, at random, whatever the
+weapon: you see them all before one comes again. Each has its own sounds and effects. When you die, so does yours.
 
 | | | | |
 |---|---|---|---|
@@ -32,6 +32,7 @@ for one by its number.
 - Many PvP servers show no death. It is your kill too when, after your hit, the player is gone within 3 seconds, or when,
   within a second of it, they become a spectator, turn invisible or are taken far away, or the server's chat names you both.
   The shape then plays the whole animation. One who leaves the game right then counts too.
+- **A totem of undying is no death**: whoever it saves, you or them, plays nothing.
 - Players only: monsters and animals die as ever.
 
 **Discord:** https://discord.com/invite/K5HhUzF38W

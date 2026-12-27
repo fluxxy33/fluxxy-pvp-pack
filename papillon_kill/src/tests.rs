@@ -652,21 +652,76 @@ fn from_the_hit_to_the_animation() {
     assert!(world.type_in("papillonkill 44") && playing() == Some(Move::JumpingJacks));
     assert!(world.type_in("papillonkill 9999") && playing() == Some(Move::JumpingJacks));
 
-    // At random: never twice in a row, and all of them come.
+    // At random: never twice in a row, and all of them come before one comes again.
     let mut client = Client::NEW;
-    let mut times = [0; ALL.len()];
-    let mut last = None;
-    for _ in 0..4400 {
+    let mut order = Vec::new();
+    for _ in 0..430 {
         client.ticks += 40;
-        let play = client.draw_lot();
-        assert_ne!(last, Some(play));
-        last = Some(play);
-        times[ALL.iter().position(|each| *each == play).unwrap()] += 1;
+        order.push(client.draw_lot([1.5, 64.0, 2.5]));
     }
-    assert!(
-        times.iter().all(|times| (50..170).contains(times)),
-        "{times:?}"
-    );
+    assert!(order.windows(2).all(|two| two[0] != two[1]));
+    for each in ALL {
+        let times = order.iter().filter(|play| **play == each).count();
+        assert!((8..=12).contains(&times), "{each:?} {times}");
+    }
+    let mut first = order[..43].to_vec();
+    first.sort_by_key(|play| ALL.iter().position(|each| each == play));
+    first.dedup();
+    assert_eq!(first.len(), 43, "none came twice");
+
+    // A game just started: where you fight decides, and all come first at some place.
+    let mut firsts: Vec<Move> = Vec::new();
+    for place in 0..2000 {
+        let mut client = Client::NEW;
+        client.ticks = 100;
+        let play = client.draw_lot([f64::from(place) * 0.37, 64.0, 8.25]);
+        if !firsts.contains(&play) {
+            firsts.push(play);
+        }
+    }
+    assert!(firsts.len() >= 43, "{}", firsts.len());
+
+    a_totem_is_no_death();
+}
+
+fn a_totem_is_no_death() {
+    let pop = |world: &mut World, id: u32| {
+        let entity = EntityRef::new(world.entity(10).unwrap().epoch(), id);
+        let mut event = EntityEventReceivedEvent { entity, event: 35 };
+        PapillonKill.entity_event_received(world, &mut event);
+    };
+    // Yours: neither the animation nor the view behind you, whichever the server says first.
+    for dead_first in [false, true] {
+        let mut world = World::new(0);
+        world.alive = !dead_first;
+        world.tick(1);
+        pop(&mut world, ME);
+        world.alive = false;
+        world.tick(1);
+        world.alive = true;
+        world.tick(1);
+        assert!(world.posed(ME, 0).is_none());
+        assert_eq!(world.camera.get(), CameraType::FirstPerson);
+        world.tick(SAVED as usize);
+        // Dying for real afterwards still counts.
+        world.alive = false;
+        world.tick(1);
+        assert!(world.posed(ME, 1).is_some());
+    }
+    // Another player's, with the hurt notice after it.
+    let mut world = World::new(0);
+    world.click();
+    pop(&mut world, 10);
+    world.hurt(Some(ME));
+    world.being().alive = false;
+    world.tick(2);
+    world.being().alive = true;
+    world.tick(LENGTH as usize);
+    assert!(world.posed(10, 0).is_none() && world.sounds.borrow().is_empty());
+    world.click();
+    world.being().alive = false;
+    world.tick(1);
+    assert!(world.posed(10, 1).is_some());
 }
 
 #[test]

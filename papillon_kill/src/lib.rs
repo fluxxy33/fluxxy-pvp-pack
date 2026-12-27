@@ -30,6 +30,10 @@ const GONE: u64 = 60;
 const TAKEN: f64 = 24.0;
 /// Ticks an explosion you set off has to hurt someone: the way to the server and back.
 const FUSE: u64 = 20;
+/// The entity event of a totem of undying that saves its holder.
+const TOTEM: u8 = 35;
+/// Ticks after it in which nothing counts as their death: what the server says of the blow comes with it.
+const SAVED: u64 = 5;
 /// As far as a respawn anchor's or an end crystal's explosion hurts.
 const BLAST: f64 = 12.0;
 /// Going further than this in a tick is a teleport: whoever is gone then was left behind.
@@ -100,7 +104,11 @@ struct Client {
     blasts: Vec<(u64, [f64; 3])>,
     hits: BTreeMap<u32, Hit>,
     kills: BTreeMap<u32, Kill>,
-    /// The last animation played, by its place in the list.
+    /// Who a totem saved, and when.
+    saved: BTreeMap<u32, u64>,
+    /// The animations still to come before any comes again, by their place in the list.
+    deck: Vec<usize>,
+    /// The last one played.
     last: usize,
     random: u64,
 }
@@ -114,21 +122,37 @@ impl Client {
         blasts: Vec::new(),
         hits: BTreeMap::new(),
         kills: BTreeMap::new(),
+        saved: BTreeMap::new(),
+        deck: Vec::new(),
         last: ALL.len() - 1,
         random: 0x9E37_79B9_7F4A_7C15,
     };
 
-    /// Another animation than the last one.
-    fn draw_lot(&mut self) -> Move {
-        // Stirred by when it is asked.
-        self.random ^= self.ticks << 32 | 1;
-        let step = 1 + (next(&mut self.random) >> 33) as usize % (ALL.len() - 1);
-        self.last = (self.last + step) % ALL.len();
+    /// An animation at random: all of them come before one comes again.
+    fn draw_lot(&mut self, at: [f64; 3]) -> Move {
+        // Stirred by when and where: a mod has no clock, and each start of the game is the same.
+        for stir in [self.ticks, at[0].to_bits(), at[2].to_bits()] {
+            // Odd, so that it never gets stuck at zero.
+            self.random = (self.random ^ stir) | 1;
+            next(&mut self.random);
+        }
+        if self.deck.is_empty() {
+            // Not the last one twice in a row.
+            self.deck = (0..ALL.len()).filter(|each| *each != self.last).collect();
+        }
+        let pick = (next(&mut self.random) >> 33) as usize % self.deck.len();
+        self.last = self.deck.swap_remove(pick);
         ALL[self.last]
     }
 
+    /// Whether a totem has just saved player `id`.
+    fn just_saved(&self, id: u32) -> bool {
+        let saved = self.saved.get(&id);
+        saved.is_some_and(|from| self.ticks - from <= SAVED)
+    }
+
     fn kill(&mut self, id: u32, hit: Hit, body: bool) {
-        let play = self.draw_lot();
+        let play = self.draw_lot(hit.at);
         let start = self.ticks;
         let kill = Kill {
             play,
@@ -433,7 +457,9 @@ impl Hooks for PapillonKill {
             let client = lock(&CLIENT);
             (client.ticks, client.hits.clone())
         };
-        let fresh = hits.into_iter().filter(|(_, hit)| now - hit.tick <= FUSE);
+        let fresh = hits
+            .into_iter()
+            .filter(|(id, hit)| now - hit.tick <= FUSE && !lock(&CLIENT).just_saved(*id));
         let mine = host.local_player().and_then(|me| me.entity().name(host));
         let line = event.message.plain();
         for (id, hit) in fresh {
@@ -445,6 +471,18 @@ impl Hooks for PapillonKill {
             }
         }
         Flow::Continue
+    }
+
+    /// A totem saved a player: they did not die, whatever else the server shows of it.
+    fn entity_event_received(&self, _: &mut dyn ClientHost, event: &mut EntityEventReceivedEvent) {
+        if event.event == TOTEM {
+            let id = event.entity.id();
+            let mut client = lock(&CLIENT);
+            let now = client.ticks;
+            client.saved.insert(id, now);
+            client.hits.remove(&id);
+            client.kills.remove(&id);
+        }
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
@@ -465,6 +503,8 @@ impl Hooks for PapillonKill {
             _ => false,
         };
         client.me = me;
+        client.saved.retain(|_, from| now - *from <= SAVED);
+        let dead = dead && !me.is_some_and(|(me, _)| client.just_saved(me));
         if !stayed {
             client.hits.clear();
             client.kills.clear();
@@ -502,7 +542,12 @@ impl Hooks for PapillonKill {
                 let alive = entity.is_alive(host) != Some(false);
                 Some((entity.position(host)?, alive, Look::at(host, entity)))
             });
+            let saved = client.just_saved(id);
             match seen {
+                Some((at, _, look)) if saved => {
+                    (hit.at, hit.look) = (at, look);
+                    client.hits.insert(id, hit);
+                }
                 Some((at, true, look)) if age <= FUSE && hit.look.died(look, far(hit.at, at)) => {
                     client.kill(id, hit, false);
                 }
@@ -552,8 +597,12 @@ impl Hooks for PapillonKill {
         host: &mut dyn ClientHost,
         _: &mut ClientPlayerLoggingOutEvent,
     ) {
-        let camera = std::mem::replace(&mut *lock(&CLIENT), Client::NEW).camera;
-        if let Some(view) = camera {
+        let mut client = lock(&CLIENT);
+        let old = std::mem::replace(&mut *client, Client::NEW);
+        // The next server or match goes on with the animations not seen yet.
+        (client.deck, client.last, client.random) = (old.deck, old.last, old.random);
+        drop(client);
+        if let Some(view) = old.camera {
             host.set_camera_type(view);
         }
     }
@@ -568,6 +617,7 @@ impl Hooks for PapillonKill {
         if (1..=3).contains(&player.death_time)
             && !event.who.local
             && !client.kills.contains_key(&player.id)
+            && !client.just_saved(player.id)
             && let Some(at) = host.entity(player.id).and_then(|them| them.position(host))
             && client.blown_up(at)
         {

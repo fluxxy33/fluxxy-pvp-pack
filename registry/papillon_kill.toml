@@ -4,7 +4,7 @@ name = "Papillon Kill Animations"
 summary = "Kill a player and their body plays one of 44 animations, at random, with sounds and effects."
 description = """
 Kill a player, and their body plays one of **44 animations**, three seconds each: backflip, rocket, disco, puppet, ragdoll, drill, pancake,
-butterfly and more, at random and never the same twice in a row.
+butterfly and more, at random, whatever the weapon: you see them all before one comes again. A totem that saves a player plays nothing.
 
 - The body keeps its skin, armour and items. Once the server has taken it away, a glowing shape of it goes on.
 - Press F5 and type `/papillonkill` to see them one after the other on your own body.
