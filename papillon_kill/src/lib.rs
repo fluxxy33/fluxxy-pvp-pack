@@ -22,7 +22,7 @@ const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 const LENGTH: f32 = 60.0;
 /// The ticks each beat of `show` lasts.
 const BEAT: u64 = 2;
-/// A death this many ticks after your last hit is your kill, as the game counts it.
+/// A death this many ticks after your last hit the server took is your kill, as the game counts it.
 const CREDIT: u64 = 100;
 /// So is a player who is gone this soon after it: how servers that show no death take the loser away.
 const GONE: u64 = 60;
@@ -102,6 +102,10 @@ struct Client {
     camera: Option<CameraType>,
     /// The explosions you set off: when and where.
     blasts: Vec<(u64, [f64; 3])>,
+    /// The players you swung at, and when: a hit only once the server shows that it hurt.
+    swings: BTreeMap<u32, u64>,
+    /// How red each player was last drawn, as they turn red again at each hurt.
+    red: BTreeMap<u32, i32>,
     hits: BTreeMap<u32, Hit>,
     kills: BTreeMap<u32, Kill>,
     /// Who a totem saved, and when.
@@ -120,6 +124,8 @@ impl Client {
         died: false,
         camera: None,
         blasts: Vec::new(),
+        swings: BTreeMap::new(),
+        red: BTreeMap::new(),
         hits: BTreeMap::new(),
         kills: BTreeMap::new(),
         saved: BTreeMap::new(),
@@ -143,6 +149,12 @@ impl Client {
         let pick = (next(&mut self.random) >> 33) as usize % self.deck.len();
         self.last = self.deck.swap_remove(pick);
         ALL[self.last]
+    }
+
+    /// Whether you swung at player `id` so lately that what the server shows may come of it.
+    fn swung(&self, id: u32) -> bool {
+        let swing = self.swings.get(&id);
+        swing.is_some_and(|from| self.ticks - from <= FUSE)
     }
 
     /// Whether a totem has just saved player `id`.
@@ -216,8 +228,8 @@ fn is(host: &dyn ClientHost, entity: EntityRef, kind: &str) -> bool {
     entity.kind(host).is_some_and(|own| own.id(host) == kind)
 }
 
-/// `target` is hit by this window's player. The server may say so once it is `dead` already.
-fn hit(host: &dyn ClientHost, target: EntityRef, dead: bool) {
+/// `target` is hit by this window's player, says the server, maybe once they are dead already.
+fn hit(host: &dyn ClientHost, target: EntityRef) {
     if !is(host, target, "minecraft:player") {
         return;
     }
@@ -228,7 +240,7 @@ fn hit(host: &dyn ClientHost, target: EntityRef, dead: bool) {
     let mut client = lock(&CLIENT);
     // Hitting a body that is down is no second kill, and hurting yourself none at all.
     let down = target.is_alive(host) == Some(false);
-    if down && (!dead || client.kills.contains_key(&target.id()))
+    if down && client.kills.contains_key(&target.id())
         || client.me.is_some_and(|(me, _)| me == target.id())
     {
         return;
@@ -395,7 +407,12 @@ impl Hooks for PapillonKill {
         event: &mut ClientAttackTargetEvent<'_>,
     ) -> Flow {
         for target in event.targets.iter() {
-            hit(&*host, *target, false);
+            // The server may refuse it: too far, too late, or they had moved.
+            if is(&*host, *target, "minecraft:player") && target.is_alive(&*host) != Some(false) {
+                let mut client = lock(&CLIENT);
+                let now = client.ticks;
+                client.swings.insert(target.id(), now);
+            }
             if is(&*host, *target, "minecraft:end_crystal")
                 && let Some(at) = target.position(&*host)
             {
@@ -431,16 +448,21 @@ impl Hooks for PapillonKill {
     /// Arrows, explosions and the like, which no click tells of.
     fn client_living_hurt(&self, host: &mut dyn ClientHost, event: &mut ClientLivingHurtEvent) {
         let me = lock(&CLIENT).me.map(|(me, _)| me);
+        let id = event.entity.id();
         let mine = match event.causing_entity {
             Some(by) => Some(by.id()) == me,
-            // Many servers don't say whose explosion it was.
+            // Many servers don't say whose hit or explosion it was.
             None => {
                 let at = event.entity.position(&*host);
-                at.is_some_and(|at| lock(&CLIENT).blown_up(at))
+                let client = lock(&CLIENT);
+                client.swung(id) || at.is_some_and(|at| client.blown_up(at))
             }
         };
         if mine {
-            hit(&*host, event.entity, true);
+            hit(&*host, event.entity);
+        } else if event.causing_entity.is_some() {
+            // They turn red for somebody else.
+            lock(&CLIENT).swings.remove(&id);
         }
     }
 
@@ -455,7 +477,21 @@ impl Hooks for PapillonKill {
         }
         let (now, hits) = {
             let client = lock(&CLIENT);
-            (client.ticks, client.hits.clone())
+            let mut hits = client.hits.clone();
+            // The line is proof enough.
+            for (id, tick) in &client.swings {
+                if let Some(at) = host.entity(*id).and_then(|them| them.position(host)) {
+                    let (yaw, look) = (0.0, Look::default());
+                    let hit = Hit {
+                        tick: *tick,
+                        at,
+                        yaw,
+                        look,
+                    };
+                    hits.entry(*id).or_insert(hit);
+                }
+            }
+            (client.ticks, hits)
         };
         let fresh = hits
             .into_iter()
@@ -480,6 +516,7 @@ impl Hooks for PapillonKill {
             let mut client = lock(&CLIENT);
             let now = client.ticks;
             client.saved.insert(id, now);
+            client.swings.remove(&id);
             client.hits.remove(&id);
             client.kills.remove(&id);
         }
@@ -506,6 +543,8 @@ impl Hooks for PapillonKill {
         client.saved.retain(|_, from| now - *from <= SAVED);
         let dead = dead && !me.is_some_and(|(me, _)| client.just_saved(me));
         if !stayed {
+            client.swings.clear();
+            client.red.clear();
             client.hits.clear();
             client.kills.clear();
             client.blasts.clear();
@@ -536,6 +575,23 @@ impl Hooks for PapillonKill {
             }
         }
 
+        // Dead right after your swing, and no server word of whose hit it was.
+        client.swings.retain(|_, from| now - *from <= FUSE);
+        for (id, tick) in client.swings.clone() {
+            if let Some(them) = host.entity(id)
+                && them.is_alive(host) == Some(false)
+                && let Some(at) = them.position(host)
+            {
+                client.swings.remove(&id);
+                let (yaw, look) = (0.0, Look::default());
+                client.hits.entry(id).or_insert(Hit {
+                    tick,
+                    at,
+                    yaw,
+                    look,
+                });
+            }
+        }
         for (id, mut hit) in std::mem::take(&mut client.hits) {
             let age = now - hit.tick;
             let seen = host.entity(id).and_then(|entity| {
@@ -610,6 +666,15 @@ impl Hooks for PapillonKill {
     fn set_player_pose(&self, host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {
         let player = event.player;
         let mut client = lock(&CLIENT);
+        let was = client.red.insert(player.id, player.hurt_time);
+        // Many servers only make them turn red.
+        if player.hurt_time > was.unwrap_or(0) && client.swung(player.id) {
+            drop(client);
+            if let Some(them) = host.entity(player.id) {
+                hit(host, them);
+            }
+            client = lock(&CLIENT);
+        }
         if let Some(hit) = client.hits.get_mut(&player.id) {
             hit.yaw = player.body_yaw;
         }

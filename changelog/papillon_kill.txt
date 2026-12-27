@@ -1,1 +1,1 @@
-Really at random: whatever the weapon, you see all 44 animations before one comes again, from one match to the next too. A totem of undying that saves you or the other player no longer plays an animation.
+A swing that misses, or that the server refuses, no longer counts as a hit: no more animation for a player you never touched.

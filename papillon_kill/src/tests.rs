@@ -147,6 +147,8 @@ struct World {
     beings: BTreeMap<u32, Being>,
     /// The local player's.
     alive: bool,
+    /// How red players are drawn.
+    red: i32,
     /// The settings turned off.
     off: Vec<&'static str>,
     /// The block under the crosshair, by its place in `BLOCKS`.
@@ -185,6 +187,7 @@ impl World {
             me: [0.0, 64.0, 0.0],
             beings: BTreeMap::from([(10, being)]),
             alive: true,
+            red: 0,
             off: Vec::new(),
             aims_at: None,
             camera: Cell::new(CameraType::FirstPerson),
@@ -211,6 +214,12 @@ impl World {
         };
         let flow = PapillonKill.client_attack_target(self, &mut event);
         assert!(matches!(flow, Flow::Continue) && targets.len() == 1);
+    }
+
+    /// A click the server takes.
+    fn strike(&mut self) {
+        self.click();
+        self.hurt(Some(ME));
     }
 
     /// The server says the other player is hurt, by `by` if it says so.
@@ -254,7 +263,7 @@ impl World {
             pitch: 0.0,
             walk_position: 0.0,
             walk_speed: 0.0,
-            hurt_time: 0,
+            hurt_time: self.red,
             death_time,
             on_ground: true,
         };
@@ -547,7 +556,7 @@ fn each_animation_is_heard_and_seen_once() {
 fn from_the_hit_to_the_animation() {
     // A server that shows the death: the body plays it, then its shape goes on once it is gone.
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     assert!(world.posed(10, 0).is_none(), "alive, a body is its own");
     world.tick(3);
     world.being().alive = false;
@@ -569,7 +578,7 @@ fn from_the_hit_to_the_animation() {
 
     // The killer stays where they are, and the victim comes back elsewhere, with the same id.
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     world.being().alive = false;
     world.tick(1);
     assert!(world.posed(10, 1).is_some());
@@ -581,7 +590,7 @@ fn from_the_hit_to_the_animation() {
 
     // A server that takes the loser away at once.
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     world.tick(3);
     world.beings.clear();
     world.tick(1);
@@ -603,25 +612,25 @@ fn from_the_hit_to_the_animation() {
     world.tick(1);
     assert!(world.posed(10, 1).is_none());
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     world.tick(GONE as usize + 1);
     world.beings.clear();
     world.tick(1);
     assert!(world.soul().is_empty());
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     world.tick(CREDIT as usize + 1);
     world.being().alive = false;
     world.tick(1);
     assert!(world.posed(10, 1).is_none());
     let mut world = World::new(0);
-    world.click();
+    world.strike();
     world.beings.clear();
     world.me[0] = 40.0;
     world.tick(1);
     assert!(world.soul().is_empty());
     let mut world = World::new(1);
-    world.click();
+    world.strike();
     world.beings.clear();
     world.tick(1);
     assert!(world.soul().is_empty(), "a zombie dies as ever");
@@ -682,6 +691,49 @@ fn from_the_hit_to_the_animation() {
     assert!(firsts.len() >= 43, "{}", firsts.len());
 
     a_totem_is_no_death();
+    a_swing_the_server_refuses_is_no_hit();
+}
+
+fn a_swing_the_server_refuses_is_no_hit() {
+    // Swung at, then gone, hurt by nobody, by somebody else, by you, or just turning red.
+    for (by, red, plays) in [
+        (None, 0, false),
+        (Some(10), 10, false),
+        (Some(ME), 0, true),
+        (None, 10, true),
+    ] {
+        let mut world = World::new(0);
+        world.posed(10, 0);
+        world.click();
+        if by.is_some() {
+            world.hurt(by);
+        }
+        world.red = red;
+        world.posed(10, 0);
+        world.tick(2);
+        world.beings.clear();
+        world.tick(1);
+        assert_eq!(!world.soul().is_empty(), plays, "{by:?} {red}");
+    }
+    // Red already when you swung: that was another hit.
+    let mut world = World::new(0);
+    world.red = 6;
+    world.posed(10, 0);
+    world.click();
+    world.red = 5;
+    world.posed(10, 0);
+    world.beings.clear();
+    world.tick(1);
+    assert!(world.soul().is_empty());
+    // Dead right after the swing, which is all the server shows; dead before it is not yours.
+    for alive in [true, false] {
+        let mut world = World::new(0);
+        world.being().alive = alive;
+        world.click();
+        world.being().alive = false;
+        world.tick(1);
+        assert_eq!(world.posed(10, 1).is_some(), alive);
+    }
 }
 
 fn a_totem_is_no_death() {
@@ -718,7 +770,7 @@ fn a_totem_is_no_death() {
     world.being().alive = true;
     world.tick(LENGTH as usize);
     assert!(world.posed(10, 0).is_none() && world.sounds.borrow().is_empty());
-    world.click();
+    world.strike();
     world.being().alive = false;
     world.tick(1);
     assert!(world.posed(10, 1).is_some());
