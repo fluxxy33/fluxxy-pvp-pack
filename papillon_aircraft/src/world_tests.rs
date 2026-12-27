@@ -7,6 +7,8 @@ use std::cell::RefCell;
 const PILOT: u128 = 7;
 const PILOT_ID: u32 = 1;
 const PLANE: u32 = 50;
+const WHAT: (Craft, Parts) = (Craft::Racer, Parts(1 << Part::Hull as u8));
+const RACER: Made = Made::Aircraft(WHAT.0, WHAT.1);
 /// Nothing but the pilot gets past this x.
 const WALL: f64 = 20.0;
 
@@ -28,10 +30,19 @@ impl World {
         let mut world = Self::default();
         let level = world.inner.level.level();
         world.inner.players.join(PILOT, PILOT_ID, level);
-        world.inner.level.entity(PLANE, KIND);
+        world.inner.level.entity(PLANE, "papillon_aircraft:racer");
         world.at = [(PILOT_ID, [0.0, 100.0, 0.0]), (PLANE, [0.0, 100.0, 0.0])].into();
+        FITTED
+            .set(
+                &mut world as &mut dyn ServerHost,
+                Holder::Entity(PLANE),
+                WHAT.1,
+            )
+            .unwrap();
         let flight = Flight {
             plane: PLANE,
+            craft: Craft::Racer,
+            parts: Parts::default().with(Part::Hull),
             level,
             at: [0.0, 100.0, 0.0],
             stands: Attitude::default(),
@@ -82,7 +93,7 @@ impl ItemsHost for World {
         (id.to_string() == ITEM).then(tests::minecart)
     }
 }
-impl_host_areas!(World, except(players, living, entities, items));
+impl_host_areas!(World, except(players, living, entities, items, mod_state));
 impl ServerHost for World {
     fn backend_mut(&mut self) -> Option<BackendMutRef<'_>> {
         Some(mod_api::__private::parts_installation::backend_mut_ref(
@@ -113,6 +124,9 @@ impl LivingBackend for World {
     }
 }
 impl EntitiesBackend for World {
+    fn entity_kind(&self, _: EntityRef) -> Option<EntityTypeKey> {
+        Some(mod_api::__private::parts_installation::entity_type_key(0))
+    }
     fn entity_vehicle(&self, _: EntityRef) -> Option<EntityRef> {
         None
     }
@@ -146,7 +160,21 @@ impl LevelsBackend for World {
         )
     }
 }
-impl_backend_areas!(World, except(players, living, entities, levels));
+impl KeysBackend for World {
+    /// Every entity asked for is a plane.
+    fn entity_type_key_id(&self, _: EntityTypeKey) -> String {
+        "papillon_aircraft:racer".into()
+    }
+}
+impl ModStateHost for World {
+    fn attachments(&mut self) -> &mut dyn mod_api::AttachmentStore {
+        self.inner.attachments()
+    }
+}
+impl_backend_areas!(
+    World,
+    except(players, living, entities, levels, keys, mod_state)
+);
 impl BackendMut for World {}
 impl PlayersBackendMut for World {
     fn player_action_bar(&mut self, _: PlayerRef, line: Text) -> Result<bool, TextFormError> {
@@ -279,7 +307,7 @@ fn from_take_off_to_the_ground() {
     lock(&SERVER).leaves.insert(PILOT, 9.0);
     world.tick_at([0.0, 100.0, 0.0]);
     assert_eq!((world.plane(), &world.hurt[..]), (None, &[9.0][..]));
-    assert!(world.dropped.len() == 1 && is_aircraft(&world.dropped[0]));
+    assert!(world.dropped.len() == 1 && made(&world.dropped[0]) == Some(RACER));
 
     // Teleported away, the pilot leaves the plane where it was.
     let mut world = World::flying();
@@ -291,10 +319,26 @@ fn from_take_off_to_the_ground() {
     let click = |x| BlockHit::new([x, 64.0, 0.0], [0, 1, 0], false);
     let mut world = World::flying();
     world.at.remove(&PLANE);
-    *world.held.borrow_mut() = new_aircraft(tests::minecart());
-    assert!(!set_down(&mut world, PILOT, Hand::Main, click(WALL)));
+    *world.held.borrow_mut() = stack_of(tests::minecart(), RACER);
+    assert!(!set_down(&mut world, PILOT, Hand::Main, click(WALL), WHAT));
     assert!(world.held.borrow().is_some() && world.messages.len() == 1);
-    assert!(set_down(&mut world, PILOT, Hand::Main, click(5.0)));
+    assert!(set_down(&mut world, PILOT, Hand::Main, click(5.0), WHAT));
     assert_eq!(world.plane().unwrap().1, [5.0, 64.0, 0.0]);
     assert!(world.held.borrow().is_none());
+
+    // It is what the item was, and takes one more of each part from the hand.
+    let plane = world.entity(PLANE + 1).unwrap();
+    assert_eq!(aircraft(&mut world, plane), Some(WHAT));
+    let pilot = world.inner.player(PILOT).unwrap();
+    for (part, takes) in [
+        (Part::Hull, false),
+        (Part::Engine, true),
+        (Part::Engine, false),
+    ] {
+        *world.held.borrow_mut() = stack_of(tests::minecart(), Made::Part(part));
+        fit(&mut world, pilot, Hand::Main, plane, part);
+        assert_eq!(world.held.borrow().is_none(), takes, "{part:?}");
+    }
+    let both = WHAT.1.with(Part::Engine);
+    assert_eq!(aircraft(&mut world, plane), Some((Craft::Racer, both)));
 }

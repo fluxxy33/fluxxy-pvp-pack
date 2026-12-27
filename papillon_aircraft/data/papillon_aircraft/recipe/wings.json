@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:leather",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "LLL",
+    "SSS"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "part": "wings"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.wings",
+        "fallback": "Wide Wings",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:wings"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "III",
+    "L L"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "part": "gear"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.gear",
+        "fallback": "Strong Landing Gear",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:gear"
+    }
+  }
+}

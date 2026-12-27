@@ -1,11 +1,12 @@
 [package]
 name = "mod-papillon-aircraft"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 
 [dependencies]
 # The pinned SDK's API crate, fetched into .horizon/sdk/ by any `cargo horizon-mod` command.
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+log = "0.4"
 
 [dev-dependencies]
 horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features = ["testing"] }

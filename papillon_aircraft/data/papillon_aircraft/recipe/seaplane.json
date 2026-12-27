@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace",
+    "B": "#minecraft:boats"
+  },
+  "pattern": [
+    "WWW",
+    "IFI",
+    "B B"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "craft": "seaplane"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.seaplane",
+        "fallback": "Papillon Seaplane",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:seaplane"
+    }
+  }
+}

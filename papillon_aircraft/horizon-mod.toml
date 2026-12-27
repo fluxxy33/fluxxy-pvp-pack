@@ -1,7 +1,7 @@
 id = "papillon_aircraft"
 name = "Papillon Aircraft"
-version = "1.0.0"
-description = "Craft a biplane and fly it: throttle, lift, stalls and crash landings."
+version = "1.1.0"
+description = "Craft planes, a jet, a gyrocopter and an airship, improve them, and fly them for real."
 authors = ["fluxxy33"]
 license = "MIT"
 homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/papillon_aircraft"
@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "0bbe071481f2f8ea9d796a26d061f397e459d8f497011d979fcc520fffcd5cc1231167341a30bd8fbddec5a2dd6c7f97730cd161dae57662ab54eb26b70c655d"
+sha512 = "31bcdf85d251e3e433b0274ff11aa7913208187f6c87c22a264583f89ad3b4e531a223689b97660868e509ebbe1121ec8bd306ea2cd1a8513eca19c01defea7c"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "L": "minecraft:lead",
+    "F": "minecraft:furnace",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    "LFL",
+    "PPP"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "craft": "airship"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.airship",
+        "fallback": "Papillon Airship",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:airship"
+    }
+  }
+}

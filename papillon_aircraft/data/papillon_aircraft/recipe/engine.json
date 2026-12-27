@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "IRI",
+    "IFI",
+    "IRI"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "part": "engine"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.engine",
+        "fallback": "Big Engine",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:engine"
+    }
+  }
+}

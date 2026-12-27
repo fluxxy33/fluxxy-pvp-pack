@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "CIC",
+    "ICI",
+    "CIC"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "part": "hull"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.hull",
+        "fallback": "Reinforced Hull",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:hull"
+    }
+  }
+}

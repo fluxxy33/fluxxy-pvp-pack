@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    " G ",
+    "GCG",
+    " G "
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "part": "gyroscope"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.gyroscope",
+        "fallback": "Gyroscope",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:gyroscope"
+    }
+  }
+}

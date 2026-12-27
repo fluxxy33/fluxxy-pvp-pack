@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:blast_furnace"
+  },
+  "pattern": [
+    "DGD",
+    "IFI",
+    "IFI"
+  ],
+  "result": {
+    "id": "minecraft:minecart",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "papillon_aircraft": {
+          "craft": "jet"
+        }
+      },
+      "minecraft:custom_name": {
+        "translate": "papillon_aircraft.item.jet",
+        "fallback": "Papillon Jet",
+        "italic": false
+      },
+      "minecraft:item_model": "papillon_aircraft:jet"
+    }
+  }
+}
