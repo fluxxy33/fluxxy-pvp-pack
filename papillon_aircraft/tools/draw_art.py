@@ -51,18 +51,15 @@ def cloth(ramp, seed):
 
 def paint(art, craft, ramp):
     """The cloth, boards and fin of one aircraft, in its colours."""
-    # The wings' cloth, seen from above: black edges with pale spots, as the butterfly's.
+    # The wings' cloth, seen from above, with black edges.
     wing = cloth(ramp, 1)
     pen = ImageDraw.Draw(wing)
     pen.rectangle([0, 0, 15, 1], DARK[1])
     pen.rectangle([0, 13, 15, 15], DARK[1])
-    for x in range(1, 16, 4):
-        wing.putpixel((x + 1, 14), ramp[4])
     art[f"wing_{craft}"] = wing
     tip = noise(DARK[0:2], 2)
     pen = ImageDraw.Draw(tip)
-    for x, y in [(2, 3), (5, 7), (2, 11), (10, 5), (11, 10)]:
-        pen.rectangle([x, y, x + 1, y + 1], ramp[4])
+    pen.rectangle([0, 6, 15, 8], ramp[4])
     art[f"wing_tip_{craft}"] = tip
     # The hull: blue boards, a pale stripe, a dark belly.
     hull = noise(ramp[1:3], 3)
@@ -72,14 +69,11 @@ def paint(art, craft, ramp):
     pen.rectangle([0, 4, 15, 5], ramp[4])
     pen.rectangle([0, 11, 15, 15], DARK[1])
     art[f"hull_{craft}"] = hull
-    # The butterfly on the fin.
+    # Two stripes across the fin.
     fin = cloth(ramp, 10)
-    rows = ["aa......aa", "abba..abba", "abbba.abbba"[:10], ".abbkkbba.", "..abkkba..", ".abbkkbba.", ".aba..aba.", "..a....a.."]
-    colours = {"a": DARK[1], "b": ramp[4], "k": DARK[0]}
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key in colours:
-                fin.putpixel((x, y + 2), (*colours[key], 255))
+    pen = ImageDraw.Draw(fin)
+    pen.rectangle([0, 3, 15, 5], ramp[4])
+    pen.rectangle([0, 6, 15, 7], DARK[1])
     art[f"fin_{craft}"] = fin
 
 

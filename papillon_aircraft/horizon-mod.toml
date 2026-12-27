@@ -1,6 +1,6 @@
 id = "papillon_aircraft"
 name = "Papillon Aircraft"
-version = "1.1.0"
+version = "1.1.1"
 description = "Craft planes, a jet, a gyrocopter and an airship, improve them, and fly them for real."
 authors = ["fluxxy33"]
 license = "MIT"
