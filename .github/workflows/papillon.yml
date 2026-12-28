@@ -113,6 +113,10 @@ jobs:
           cargo test
           cargo horizon-mod check
           cargo horizon-mod check "target/horizon-mod/$ID.hmod"
+          # Players' launchers compile what is in the package, which can be less than this folder.
+          unzip -q "target/horizon-mod/$ID.hmod" -d "$RUNNER_TEMP/packed"
+          ln -s "$PWD/.horizon" "$RUNNER_TEMP/packed/.horizon"
+          CARGO_TARGET_DIR="$PWD/target" cargo check --lib --manifest-path "$RUNNER_TEMP/packed/Cargo.toml"
           cp "target/horizon-mod/$ID.hmod" "../${{ steps.plan.outputs.file }}"
 
       - name: Sign
