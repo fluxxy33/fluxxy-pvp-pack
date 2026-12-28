@@ -1,1 +1,1 @@
-The mod is now called Papillon End Update. Nothing else changes: same id, so your worlds and settings carry on.
+Fixes 1.0.0 to 1.0.2, which could not be compiled by the launcher: two of the mod's files were missing from the package. Nothing else changes: your worlds and settings carry on.

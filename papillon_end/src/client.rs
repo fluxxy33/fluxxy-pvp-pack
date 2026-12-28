@@ -1,4 +1,4 @@
-//! Draws the creatures: their models are data (`models.json`, written by `tools/models.py`), with the
+//! Draws the creatures: their models are data (`models.rs`, written by `tools/models.py`), with the
 //! simple motions in it; the bosses' gestures are here.
 use crate::bosses::{CASTING, OPEN, SEGMENTS, Trail};
 use crate::util::{V3, lock, sub};
@@ -55,7 +55,7 @@ fn read_part(part: &Value) -> Option<Part> {
 }
 /// The models by name; `None` when the file is not as `tools/models.py` writes it.
 fn read_models() -> Option<HashMap<String, Model>> {
-    let file: Value = mod_api::serde_json::from_str(include_str!("models.json")).ok()?;
+    let file: Value = mod_api::serde_json::from_str(crate::models::MODELS).ok()?;
     let model = |(name, m): (&String, &Value)| {
         let [width, height] = numbers::<2>(&m["texture"])?.map(|n| n as u32);
         let parts = m["parts"].as_array()?.iter().map(read_part).collect::<Option<_>>()?;
@@ -343,7 +343,7 @@ mod tests {
                 assert!(std::path::Path::new(&format!("assets/papillon_end/textures/entity/{name}.png")).exists(), "{name} has no skin");
             }
         }
-        for (name, model) in read_models().expect("models.json") {
+        for (name, model) in read_models().expect("models.rs") {
             assert_eq!(build(&model).part_count() as usize, model.parts.len() + 1, "{name}");
         }
     }

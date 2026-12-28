@@ -610,7 +610,6 @@ fn flee(host: &mut dyn ServerHost, level: LevelRef, errant: EntityRef, at: V3) {
     }
 }
 
-const TRADES: &str = include_str!("trades.json");
 const TRADED: &str = "papillon_end.trades";
 #[derive(Clone)]
 struct Trade {
@@ -620,7 +619,7 @@ struct Trade {
     xp: u32,
 }
 fn trades(group: &str) -> Vec<Trade> {
-    let all: mod_api::serde_json::Value = mod_api::serde_json::from_str(TRADES).unwrap_or_default();
+    let all: mod_api::serde_json::Value = mod_api::serde_json::from_str(crate::trades::TRADES).unwrap_or_default();
     let number = |v: &mod_api::serde_json::Value| v.as_u64().unwrap_or(1) as u32;
     let list = all[group].as_array().cloned().unwrap_or_default();
     list.iter()

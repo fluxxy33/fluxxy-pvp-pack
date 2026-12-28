@@ -1,4 +1,5 @@
-{
+//! Data written by the tools, in a `.rs` file: a .hmod carries only the .rs and .toml files of src/.
+pub const TRADES: &str = r#"{
   "cartographer": [
     {
       "goods": "papillon_end:trade/cartographer/aurora_nest_map",
@@ -572,3 +573,4 @@
     }
   ]
 }
+"#;

@@ -1,4 +1,4 @@
-"""The creatures' models: writes src/models.json (read by src/client.rs) and draws the skins that fit them.
+"""The creatures' models: writes src/models.rs (read by src/client.rs) and draws the skins that fit them.
 
     python3 tools/models.py <end-awakening checkout>      (after tools/textures.py)
 
@@ -308,5 +308,7 @@ if __name__ == "__main__":
     golems(); fliers(); walkers(); beasts()
     bosses(sys.argv[1])
     lines = ",\n".join(f'"{name}": {json.dumps(model, default=lambda v: v.item())}' for name, model in MODELS.items())
-    (ROOT / "src/models.json").write_text("{\n" + lines + "\n}\n")
+    (ROOT / "src/models.rs").write_text(
+        "//! Data written by the tools, in a `.rs` file: a .hmod carries only the .rs and .toml files of src/.\n"
+        'pub const MODELS: &str = r#"{\n' + lines + '\n}\n"#;\n')
     print(len(MODELS), "models")

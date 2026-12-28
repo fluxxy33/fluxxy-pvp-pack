@@ -52,6 +52,6 @@ cargo test
 cargo horizon-mod build                             # target/horizon-mod/papillon_end.hmod
 ```
 
-`data/`, `assets/` and `src/models.json` are written by those scripts: change the scripts, not the files.
+`data/`, `assets/` and `src/models.rs` are written by those scripts: change the scripts, not the files.
 
 MIT, see [LICENSE](LICENSE).

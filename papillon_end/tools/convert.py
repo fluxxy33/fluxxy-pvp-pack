@@ -16,9 +16,18 @@ SRC = Path(sys.argv[1]) / "src/main/resources"
 DATA, ASSETS = ROOT / "data", ROOT / "assets"
 
 
+TRADES = ROOT / "src/trades.rs"
+# A .hmod carries only the .rs and .toml files of src/, so data the code reads goes in as Rust (models.py too).
+RUST = '//! Data written by the tools, in a `.rs` file: a .hmod carries only the .rs and .toml files of src/.\npub const TRADES: &str = r#"'
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write_trades(value):
+    TRADES.write_text(RUST + json.dumps(value, indent=2, ensure_ascii=False) + '\n"#;\n', encoding="utf-8")
 
 
 def renamed(path):
@@ -446,7 +455,7 @@ def world():
 
 
 def trades():
-    """Each trade's goods as a loot table (a map must be drawn where the trader stands), its price in src/trades.json."""
+    """Each trade's goods as a loot table (a map must be drawn where the trader stands), its price in src/trades.rs."""
     prices = {}
     for path in sorted((SRC / f"data/{OLD}/villager_trade/errant").rglob("*.json")):
         trade, kind = renamed(path), path.parent.name
@@ -463,7 +472,7 @@ def trades():
             "goods": f"{NEW}:trade/{kind}/{path.stem}", "map": gives["id"] == "minecraft:map" and len(modifier) > 1,
             "price": [[w["id"], w["count"]] for w in (trade["wants"], extra) if w],
             "uses": trade["max_uses"], "xp": trade["xp"]})
-    write(ROOT / "src/trades.json", prices)
+    write_trades(prices)
 
 
 def data():
@@ -603,12 +612,11 @@ def towns():
           renamed_as(DATA / NEW / "tags/worldgen/structure/on_errant_village_maps.json"))
     maps = DATA / NEW / "loot_table/trade/cartographer"
     write(maps / "errant_town_map.json", renamed_as(maps / "errant_village_map.json"))
-    path = ROOT / "src/trades.json"
-    trades = load(path)
+    trades = json.loads(TRADES.read_text(encoding="utf-8").removeprefix(RUST).removesuffix('"#;\n'))
     village = next(t for t in trades["cartographer"] if t["goods"].endswith("errant_village_map"))
     trades["cartographer"].append({**village, "goods": village["goods"].replace("village", "town"),
                                    "price": [[f"{NEW}:ender_shard", 18], ["minecraft:compass", 1]]})
-    write(path, trades)
+    write_trades(trades)
     advancement = renamed_as(DATA / NEW / "advancement/main/village.json")
     advancement["display"]["icon"]["id"] = "minecraft:bell"
     write(DATA / NEW / "advancement/main/town.json", advancement)

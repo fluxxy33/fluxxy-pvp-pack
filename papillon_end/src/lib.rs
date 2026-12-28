@@ -13,9 +13,11 @@ pub mod bosses;
 pub mod client;
 pub mod items;
 pub mod mobs;
+pub mod models;
 pub mod players;
 pub mod portal;
 pub mod rage;
+pub mod trades;
 pub mod util;
 pub mod world;
 
