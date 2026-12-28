@@ -1,6 +1,6 @@
 [package]
 name = "mod-papillon-kill"
-version = "1.1.5"
+version = "1.1.6"
 edition = "2024"
 
 [dependencies]
@@ -12,4 +12,4 @@ horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features =
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "0ee5716f88bfaa425dfff7755b64244b5e99f17d"
+sdk = "a397caeaceaf33013856fcc42e439022effa5edb"
