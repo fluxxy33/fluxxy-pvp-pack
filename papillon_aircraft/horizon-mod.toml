@@ -1,6 +1,6 @@
 id = "papillon_aircraft"
 name = "Papillon Aircraft"
-version = "1.1.4"
+version = "1.1.5"
 description = "Craft planes, a jet, a gyrocopter and an airship, improve them, and fly them for real."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "f6c7489c4de0444ac26424e5ac863de73e95a506ec5d1743572a0cbaa4a26571471cb4da93dcc453b7f3d32965555035669ca6ea3dbbdaccd8d42f9b2fccf05f"
+sha512 = "ff572a84a5ca9a502083534527bf3df2da81ad6c7eff6c981dcf8e192d9d638a5bbaacd4c10e0b32139f7269d3f2e1e93d98fab921c8e212cf1e6d77c0b431b0"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
