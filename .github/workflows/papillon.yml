@@ -26,8 +26,7 @@ jobs:
   publish:
     runs-on: ubuntu-24.04
     strategy:
-      # One after the other: each pushes to the papillon branch.
-      max-parallel: 1
+      max-parallel: 4
       fail-fast: false
       matrix:
         include:
@@ -79,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The mod before this one has pushed since the run started.
+          # Another job may have pushed since the run started.
           ref: papillon
 
       - name: Find what there is to publish
@@ -193,9 +192,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ "${{ steps.plan.outputs.pack }}" = true ] || git add "$ID/Cargo.toml" "$ID/Cargo.lock" "$ID/horizon-mod.toml"
           git diff --cached --quiet || git commit -q -m "$ID $v: ${{ steps.plan.outputs.note }}"
-          # Someone may have pushed meanwhile.
-          git pull -q --rebase origin papillon
-          git push origin HEAD:papillon
+          # Another mod's job may push between the two.
+          for try in 1 2 3 4 5; do
+            git pull -q --rebase origin papillon
+            if git push origin HEAD:papillon; then break; fi
+            [ "$try" != 5 ] || exit 1
+          done
           gh release create "$ID-$v" "$file" "$file.minisig" --target papillon --latest=false \
             --title "${{ matrix.name }} $v" --notes "${{ steps.plan.outputs.note }}"
 
