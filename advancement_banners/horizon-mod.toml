@@ -1,0 +1,15 @@
+id = "advancement_banners"
+name = "Advancement Banners"
+version = "1.0.0"
+description = "A big animated banner when you complete an advancement, instead of the small toast."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/advancement_banners"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "a0379791bc2cb604502d2cdd41ac901a130b690e9715c812e26a656256fa64d395f141ab7760331165be222baca0108dbb4dde75707f7ae83eb7156224c039bc"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
+

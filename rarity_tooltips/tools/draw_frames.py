@@ -19,8 +19,8 @@ def bright(color):
 
 colors = sorted({bright(int(c, 16)) for c in re.findall(r"0x([0-9A-F]{6})\b", rules[rules.index("const RARITY") : rules.index("#[cfg(test)]")].split("/// Lightened")[0])})
 SIZE = 100
-# The game draws the box 9 pixels in: what is outside is free for ornaments.
-EDGE = 9
+# As far in as the game draws its own box: what is outside is free for ornaments.
+EDGE = 8
 scaling = {"type": "nine_slice", "width": SIZE, "height": SIZE, "border": 16, "stretch_inner": True}
 mcmeta = json.dumps({"gui": {"scaling": scaling}}, indent=2) + "\n"
 
