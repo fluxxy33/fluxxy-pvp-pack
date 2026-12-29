@@ -11,7 +11,6 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 const ID: &str = "realistic_drops";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// Ticks after which an item no longer drawn is forgotten.
 const FORGET: u32 = 40;
 /// A dropped block's middle and a dropped picture's, in blocks above the item, as the game's
@@ -103,12 +102,9 @@ impl RealisticDrops {
 impl Hooks for RealisticDrops {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let label = |key: &str| format!("{ID}.setting.{key}");
-        let open = [label("discord.open"), label("discord.open")];
         for setting in [
             SettingSpec::range("size", label("size"), 50.0, 200.0, 10.0, 100.0),
             SettingSpec::toggle("tumble", label("tumble"), true),
-            // Either choice opens it: settings have no buttons.
-            SettingSpec::choice("discord", label("discord"), open, 0),
         ] {
             let about = format!("{}.tooltip", setting.label);
             // A refused setting keeps its default.
@@ -125,13 +121,9 @@ impl Hooks for RealisticDrops {
         lock().falls.clear();
     }
 
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
-        }
+    fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
         Self::settings(&*host);
     }
-
     fn client_resources_reloaded(
         &self,
         _: &mut dyn ClientHost,

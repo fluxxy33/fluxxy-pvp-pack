@@ -1,1 +1,1 @@
-A swing that misses, or that the server refuses, no longer counts as a hit: no more animation for a player you never touched.
+The Discord link is gone from the settings and the page. Nothing else changes: your worlds and settings carry on.

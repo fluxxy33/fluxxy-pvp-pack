@@ -24,12 +24,10 @@ That is 18 different swings. The whirl turns the body all the way round; its arc
 - **Digging is digging**: aiming at a block, you swing only if an enemy is in the arc.
 - **Animations** in your own view and on every player's body: arms, elbows, wrist, chest and stride. Left-handed players
   get theirs mirrored. **Options > Mods > Papillon Combat Animations > Config** turns each off: **First-person effect** is
-  the one in your own view. The Discord link is there too.
+  the one in your own view.
 
 Spears keep the game's own jab and charge. Swords, axes and hoes are found by their item tag, so other mods' weapons
 work when they carry it.
-
-**Discord:** https://discord.com/invite/K5HhUzF38W
 
 ## Multiplayer
 

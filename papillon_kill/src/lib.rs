@@ -17,7 +17,6 @@ use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const ID: &str = "papillon_kill";
 const COMMAND: &str = "papillonkill";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// An animation, in ticks.
 const LENGTH: f32 = 60.0;
 /// The ticks each beat of `show` lasts.
@@ -387,18 +386,7 @@ impl Hooks for PapillonKill {
             // A refused setting leaves it on.
             let _ = r.register_setting(SettingSpec::toggle(key, label, true).tooltip(tooltip));
         }
-        // Either choice opens it: settings have no buttons.
-        let open = "papillon_kill.setting.discord.open";
-        let discord = SettingSpec::choice("discord", "papillon_kill.setting.discord", [open; 2], 0)
-            .tooltip("papillon_kill.setting.discord.tooltip");
-        let _ = r.register_setting(discord);
         let _ = PARTICLES.set(show::BITS.iter().map(|id| r.particle_key(id)).collect());
-    }
-
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
-        }
     }
 
     fn client_attack_target(

@@ -58,8 +58,6 @@ struct World {
     hits: Vec<(u32, i32)>,
     sounds: usize,
     particles: usize,
-    /// Links opened.
-    opened: std::cell::RefCell<Vec<String>>,
     /// The weapon breaks after this many hits.
     breaks_after: Option<usize>,
 }
@@ -101,7 +99,6 @@ impl World {
             hits: Vec::new(),
             sounds: 0,
             particles: 0,
-            opened: Default::default(),
             breaks_after: None,
         }
     }
@@ -230,12 +227,7 @@ impl MenusClientHost for World {
         self.inner.player(UUID)
     }
 }
-impl ScreensClientHost for World {
-    fn open_url(&self, url: &str) -> bool {
-        self.opened.borrow_mut().push(url.into());
-        true
-    }
-}
+impl ScreensClientHost for World {}
 impl_client_host_areas!(World, except(menus, screens));
 impl ClientHost for World {}
 
@@ -685,16 +677,6 @@ fn a_click_swings_and_the_server_corrects_the_step() {
     seen(10, Style::Mace, 0);
     assert_eq!(lock(&CLIENT).swing(10, 0.0), Some((Motion::Slam, 0.0)));
 
-    // The settings' Discord row opens the link, and no other does.
-    for (key, opened) in [("hand", 0), ("discord", 1)] {
-        let mut event = SettingChangedEvent { mod_id: ID, key };
-        PapillonCombat.setting_changed(&mut world, &mut event);
-        assert_eq!(world.opened.borrow().len(), opened);
-    }
-    assert_eq!(
-        *world.opened.borrow(),
-        ["https://discord.com/invite/K5HhUzF38W"]
-    );
     let mut event = ClientPlayerLoggingOutEvent {
         player_id: None,
         uuid: None,

@@ -11,7 +11,6 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 const ID: &str = "loot_beams_glow";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// Blocks around the camera in which items glow.
 const RANGE: f64 = 48.0;
 /// Blocks within which names show.
@@ -260,13 +259,6 @@ impl Hooks for LootBeams {
             SettingSpec::range("height", label("height"), 0.0, 200.0, 10.0, 100.0),
             SettingSpec::toggle("names", label("names"), true),
             SettingSpec::toggle("sound", label("sound"), true),
-            // Either choice opens it: settings have no buttons.
-            SettingSpec::choice(
-                "discord",
-                label("discord"),
-                [label("discord.open"), label("discord.open")],
-                0,
-            ),
         ] {
             let about = tooltip(&setting.key);
             // A refused setting keeps its default.
@@ -295,13 +287,9 @@ impl Hooks for LootBeams {
         Self::resolve(&*host);
     }
 
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
-        }
+    fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
         Self::settings(&*host, &mut lock());
     }
-
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         let me = host.local_player().filter(|_| host.on(ID));
         let mut client = lock();

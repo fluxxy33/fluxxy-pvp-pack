@@ -11,8 +11,6 @@ Leaves have more faces to draw than the game's: on a slow computer, a dense jung
 
 Its shapes are its own work, made by a script in the source. It has no code, so game updates don't break it.
 
-**Discord:** https://discord.com/invite/K5HhUzF38W
-
 ## Build
 
 ```sh

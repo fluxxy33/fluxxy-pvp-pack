@@ -15,7 +15,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const ID: &str = "papillon_aircraft";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 const ITEM: &str = "minecraft:minecart";
 const CREATIVE_TAB: &str = "minecraft:tools_and_utilities";
 const ENGINE: &str = "minecraft:entity.bee.loop";
@@ -1105,12 +1104,6 @@ impl Hooks for PapillonAircraft {
             let setting = SettingSpec::toggle(key, &name, true).tooltip(format!("{name}.tooltip"));
             let _ = r.register_setting(setting);
         }
-        // Either choice opens it: settings have no buttons.
-        let open = "papillon_aircraft.setting.discord.open";
-        let discord =
-            SettingSpec::choice("discord", "papillon_aircraft.setting.discord", [open; 2], 0)
-                .tooltip("papillon_aircraft.setting.discord.tooltip");
-        let _ = r.register_setting(discord);
         let _ = SMOKE.set(r.particle_key("minecraft:smoke"));
         let _ = FLAME.set(r.particle_key("minecraft:flame"));
         let _ = BLAST.set(r.particle_key("minecraft:explosion"));
@@ -1460,12 +1453,6 @@ impl Hooks for PapillonAircraft {
             event
                 .items
                 .extend(all.filter_map(|what| item(&*host, what)));
-        }
-    }
-
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.mod_id == ID && event.key == "discord" {
-            host.open_url(DISCORD);
         }
     }
 }

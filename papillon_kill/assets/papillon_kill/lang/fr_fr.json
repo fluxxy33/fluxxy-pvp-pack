@@ -4,8 +4,5 @@
   "papillon_kill.setting.sounds": "Sons",
   "papillon_kill.setting.sounds.tooltip": "Des sons du jeu accompagnent chaque animation",
   "papillon_kill.setting.effects": "Effets",
-  "papillon_kill.setting.effects.tooltip": "Des particules et des feux d'artifice accompagnent chaque animation",
-  "papillon_kill.setting.discord": "Discord",
-  "papillon_kill.setting.discord.tooltip": "Le Discord des mods Papillon : discord.com/invite/K5HhUzF38W",
-  "papillon_kill.setting.discord.open": "Ouvrir"
+  "papillon_kill.setting.effects.tooltip": "Des particules et des feux d'artifice accompagnent chaque animation"
 }

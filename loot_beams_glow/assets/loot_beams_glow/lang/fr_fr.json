@@ -9,8 +9,5 @@
   "loot_beams_glow.setting.names": "Noms des objets",
   "loot_beams_glow.setting.names.tooltip": "Le nom et le nombre au-dessus des objets brillants près de vous",
   "loot_beams_glow.setting.sound": "Son de butin",
-  "loot_beams_glow.setting.sound.tooltip": "Un tintement quand un objet rare ou épique tombe près de vous",
-  "loot_beams_glow.setting.discord": "Discord",
-  "loot_beams_glow.setting.discord.tooltip": "Le Discord du mod : discord.com/invite/K5HhUzF38W",
-  "loot_beams_glow.setting.discord.open": "Ouvrir"
+  "loot_beams_glow.setting.sound.tooltip": "Un tintement quand un objet rare ou épique tombe près de vous"
 }

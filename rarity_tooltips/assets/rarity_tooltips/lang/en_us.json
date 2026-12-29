@@ -10,8 +10,5 @@
   "rarity_tooltips.setting.hotbar": "On the hotbar too",
   "rarity_tooltips.setting.hotbar.tooltip": "The hotbar and other item icons outside a container's slots",
   "rarity_tooltips.setting.valuables": "Valuable materials",
-  "rarity_tooltips.setting.valuables.tooltip": "Diamond, netherite, emerald and the like have a colour of their own, though the game calls them common",
-  "rarity_tooltips.setting.discord": "Discord",
-  "rarity_tooltips.setting.discord.tooltip": "The mod's Discord: discord.com/invite/K5HhUzF38W",
-  "rarity_tooltips.setting.discord.open": "Open"
+  "rarity_tooltips.setting.valuables.tooltip": "Diamond, netherite, emerald and the like have a colour of their own, though the game calls them common"
 }

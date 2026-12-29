@@ -2,8 +2,5 @@
   "realistic_drops.setting.size": "Size",
   "realistic_drops.setting.size.tooltip": "How big dropped items are drawn, in percent",
   "realistic_drops.setting.tumble": "Tumble while falling",
-  "realistic_drops.setting.tumble.tooltip": "Items turn over in the air. Off: they fall flat",
-  "realistic_drops.setting.discord": "Discord",
-  "realistic_drops.setting.discord.tooltip": "The mod's Discord: discord.com/invite/K5HhUzF38W",
-  "realistic_drops.setting.discord.open": "Open"
+  "realistic_drops.setting.tumble.tooltip": "Items turn over in the air. Off: they fall flat"
 }

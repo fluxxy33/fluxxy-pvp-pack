@@ -4,8 +4,6 @@ A Horizon mod (native) that wakes the End up: seven lands with their own rock, p
 cities, relics, six bosses and a second world, the Dawn. It is the Horizon version of End Awakening, a Java mod by the
 same author, rewritten in Rust.
 
-**Discord:** https://discord.com/invite/K5HhUzF38W
-
 ## What is in it
 
 - **Seven End biomes**: giant chorus forest, crystal fields, void marsh, obsidian desert, star glacier, amber grove and

@@ -9,5 +9,3 @@ Mods for [Horizon](https://github.com/horizon-rust/horizon), as `.hmod` files (W
 - [Papillon End Update](papillon_end): seven End biomes, giant towns, six giant dungeons with their bosses, and the Dawn dimension.
 
 Each folder is its own project. The `papillon` workflow on `main` builds, signs and publishes them. MIT.
-
-**Discord:** https://discord.com/invite/K5HhUzF38W

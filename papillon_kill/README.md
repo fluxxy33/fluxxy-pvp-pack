@@ -25,8 +25,8 @@ for one by its number.
   don't say whose explosion it was, so near one of yours the death is taken as yours.
 - **Your own death**: the view goes behind you to show it, and comes back when you respawn.
 - **Sounds and particles are the game's own**, played for you alone.
-- **Options > Mods > Papillon Kill Animations > Config** turns off your own death, the sounds or the effects, and has the
-  Discord link.
+- **Options > Mods > Papillon Kill Animations > Config** turns off your own death, the sounds
+  or the effects.
 - The body keeps its skin, armour and items. The game removes it after a second: a glowing violet shape of it then ends
   the animation, which lasts three seconds.
 - Many PvP servers show no death. It is your kill too when, after your hit, the player is gone within 3 seconds, or when,
@@ -35,8 +35,6 @@ for one by its number.
 - **A swing that misses is no hit**: it counts once the server shows that it hurt them.
 - **A totem of undying is no death**: whoever it saves, you or them, plays nothing.
 - Players only: monsters and animals die as ever.
-
-**Discord:** https://discord.com/invite/K5HhUzF38W
 
 ## Multiplayer
 

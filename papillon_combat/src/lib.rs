@@ -15,7 +15,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 const ID: &str = "papillon_combat";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// How far away players see the swing.
 const SEEN: f64 = 64.0;
 /// Entities around a player looked at for one swing: a mob farm holds hundreds.
@@ -433,12 +432,6 @@ impl Hooks for PapillonCombat {
             // A refused setting leaves the animation on.
             let _ = r.register_setting(setting);
         }
-        // Either choice opens it: settings have no buttons.
-        let open = "papillon_combat.setting.discord.open";
-        let discord =
-            SettingSpec::choice("discord", "papillon_combat.setting.discord", [open; 2], 0)
-                .tooltip("papillon_combat.setting.discord.tooltip");
-        let _ = r.register_setting(discord);
         let _ = SWEEP.set(r.particle_key("minecraft:sweep_attack"));
         let mut payloads = r.payload_handlers();
         // Optional: servers and clients without the mod are played as ever.
@@ -588,12 +581,6 @@ impl Hooks for PapillonCombat {
             client.swings.insert(me, Swing { style, step, start });
         }
         Flow::Continue
-    }
-
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
-        }
     }
 
     fn set_player_pose(&self, host: &dyn ClientHost, event: &mut SetPlayerPoseEvent<'_>) {

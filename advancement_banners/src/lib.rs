@@ -11,7 +11,6 @@ use std::collections::VecDeque;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 const ID: &str = "advancement_banners";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 /// The most banners that wait; what comes after keeps its toast.
 const WAITING: usize = 12;
 const HEIGHT: f32 = 34.0;
@@ -168,23 +167,14 @@ struct AdvancementBanners;
 impl Hooks for AdvancementBanners {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let label = |key: &str| format!("{ID}.setting.{key}");
-        let open = [label("discord.open"), label("discord.open")];
         for setting in [
             SettingSpec::range("seconds", label("seconds"), 3.0, 10.0, 0.5, 5.0),
             SettingSpec::range("height", label("height"), 0.0, 80.0, 5.0, 10.0),
             SettingSpec::toggle("sound", label("sound"), true),
-            // Either choice opens it: settings have no buttons.
-            SettingSpec::choice("discord", label("discord"), open, 0),
         ] {
             let about = format!("{}.tooltip", setting.label);
             // A refused setting keeps its default.
             let _ = r.register_setting(setting.tooltip(about));
-        }
-    }
-
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
         }
     }
 

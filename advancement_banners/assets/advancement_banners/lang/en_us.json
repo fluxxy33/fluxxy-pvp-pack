@@ -4,8 +4,5 @@
   "advancement_banners.setting.height": "Distance from the top",
   "advancement_banners.setting.height.tooltip": "How far under the top of the screen banners show",
   "advancement_banners.setting.sound": "Sound",
-  "advancement_banners.setting.sound.tooltip": "The game's own fanfare for a challenge, a short ring for the others",
-  "advancement_banners.setting.discord": "Discord",
-  "advancement_banners.setting.discord.tooltip": "The mod's Discord: discord.com/invite/K5HhUzF38W",
-  "advancement_banners.setting.discord.open": "Open"
+  "advancement_banners.setting.sound.tooltip": "The game's own fanfare for a challenge, a short ring for the others"
 }

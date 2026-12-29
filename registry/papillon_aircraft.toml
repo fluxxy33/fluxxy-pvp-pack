@@ -25,8 +25,6 @@ don't have it; there it does nothing. Players without the mod don't see the plan
 
 An original mod: it shares its idea with Java's aircraft mods, and its code, flight model, 3D models, texts and art are its
 own. English and French. A WebAssembly mod: install it from the launcher's Mods page, with nothing to build.
-
-**Discord:** https://discord.com/invite/K5HhUzF38W
 """
 authors = ["fluxxy33"]
 owners = ["fluxxy33"]

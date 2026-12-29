@@ -36,8 +36,6 @@ All are in the recipe book and, ready made, in the creative inventory with the t
 | Gyroscope | a compass between 4 gold ingots |
 | Strong Landing Gear | 3 iron / leather, nothing, leather |
 
-**Discord:** https://discord.com/invite/K5HhUzF38W
-
 ## Multiplayer
 
 It works where the **server** has the mod: single player, LAN worlds, and servers that install it. It registers no item of

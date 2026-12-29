@@ -157,7 +157,6 @@ struct World {
     sounds: RefCell<Vec<SoundPlay>>,
     particles: Vec<[f64; 3]>,
     fireworks: usize,
-    opened: RefCell<Vec<String>>,
 }
 
 /// Quads drawn.
@@ -194,7 +193,6 @@ impl World {
             sounds: RefCell::default(),
             particles: Vec::new(),
             fireworks: 0,
-            opened: RefCell::default(),
         };
         world.tick(2);
         world
@@ -365,12 +363,7 @@ impl ClientViewClientHost for World {
         })
     }
 }
-impl ScreensClientHost for World {
-    fn open_url(&self, url: &str) -> bool {
-        self.opened.borrow_mut().push(url.into());
-        true
-    }
-}
+impl ScreensClientHost for World {}
 impl_host_areas!(World, except(entities, config));
 impl MenusClientHost for World {
     fn local_player(&self) -> Option<PlayerRef> {
@@ -538,17 +531,6 @@ fn each_animation_is_heard_and_seen_once() {
             (heard, seen)
         );
     }
-    // The settings' Discord row opens the link, and no other does.
-    let mut world = World::new(0);
-    for (key, opened) in [("sounds", 0), ("discord", 1)] {
-        let mut event = SettingChangedEvent { mod_id: ID, key };
-        PapillonKill.setting_changed(&mut world, &mut event);
-        assert_eq!(world.opened.borrow().len(), opened);
-    }
-    assert_eq!(
-        *world.opened.borrow(),
-        ["https://discord.com/invite/K5HhUzF38W"]
-    );
 }
 
 /// The worlds share the mod's one state, as they do in the game: one after the other.

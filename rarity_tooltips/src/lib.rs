@@ -11,7 +11,6 @@ use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 const ID: &str = "rarity_tooltips";
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
 
 struct State {
     tooltips: bool,
@@ -128,14 +127,11 @@ impl Hooks for RarityTooltips {
         let label = |key: &str| format!("{ID}.setting.{key}");
         // By their bits: 1 the border, 2 the glow.
         let slots = ["off", "border", "glow", "both"].map(|how| label(&format!("slots.{how}")));
-        let open = [label("discord.open"), label("discord.open")];
         for setting in [
             SettingSpec::toggle("tooltips", label("tooltips"), true),
             SettingSpec::choice("slots", label("slots"), slots, 3),
             SettingSpec::toggle("hotbar", label("hotbar"), true),
             SettingSpec::toggle("valuables", label("valuables"), true),
-            // Either choice opens it: settings have no buttons.
-            SettingSpec::choice("discord", label("discord"), open, 0),
         ] {
             let about = format!("{}.tooltip", setting.label);
             // A refused setting keeps its default.
@@ -152,13 +148,9 @@ impl Hooks for RarityTooltips {
         Self::settings(&*host);
     }
 
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.key == "discord" {
-            host.open_url(DISCORD);
-        }
+    fn setting_changed(&self, host: &mut dyn ClientHost, _: &mut SettingChangedEvent<'_>) {
         Self::settings(&*host);
     }
-
     fn render_tooltip_texture(
         &self,
         host: &dyn ClientHost,

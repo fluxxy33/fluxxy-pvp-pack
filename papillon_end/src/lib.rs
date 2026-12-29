@@ -21,8 +21,6 @@ pub mod trades;
 pub mod util;
 pub mod world;
 
-const DISCORD: &str = "https://discord.com/invite/K5HhUzF38W";
-
 #[derive(Default)]
 struct Mod;
 
@@ -35,19 +33,10 @@ impl Hooks for Mod {
         players::register(registrar);
         mobs::register(registrar);
         world::register(registrar);
-        // Either choice opens it: settings have no buttons.
-        let discord = SettingSpec::choice("discord", "papillon_end.setting.discord", ["papillon_end.setting.discord.open"; 2], 0)
-            .tooltip("papillon_end.setting.discord.tooltip");
-        let _ = registrar.register_setting(discord);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
         client::register(event.renderers);
-    }
-    fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
-        if event.mod_id == "papillon_end" && event.key == "discord" {
-            host.open_url(DISCORD);
-        }
     }
     fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {
         bosses::sweep_bars(host);
