@@ -1,0 +1,16 @@
+{
+  "loot_beams_glow.setting.items": "Items that glow",
+  "loot_beams_glow.setting.items.tooltip": "Valuable: rare items, ores and gear of diamond, netherite and the like, and items a server gave a coloured name",
+  "loot_beams_glow.setting.items.rare": "Rare only",
+  "loot_beams_glow.setting.items.valuable": "Valuable",
+  "loot_beams_glow.setting.items.all": "Everything",
+  "loot_beams_glow.setting.height": "Beam height",
+  "loot_beams_glow.setting.height.tooltip": "How tall the beams are, in percent. 0 leaves only the glow on the ground",
+  "loot_beams_glow.setting.names": "Item names",
+  "loot_beams_glow.setting.names.tooltip": "The name and count over the glowing items near you",
+  "loot_beams_glow.setting.sound": "Drop sound",
+  "loot_beams_glow.setting.sound.tooltip": "A chime when a rare or epic item drops near you",
+  "loot_beams_glow.setting.discord": "Discord",
+  "loot_beams_glow.setting.discord.tooltip": "The mod's Discord: discord.com/invite/K5HhUzF38W",
+  "loot_beams_glow.setting.discord.open": "Open"
+}

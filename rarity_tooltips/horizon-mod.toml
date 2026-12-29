@@ -1,0 +1,15 @@
+id = "rarity_tooltips"
+name = "Rarity Tooltips & Item Borders"
+version = "1.0.0"
+description = "Tooltips framed in the colour of the item, and slots that glow by rarity. Works on every server."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/rarity_tooltips"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "22450b438edc0d367514bb4c14cbed2274b561424fc6beffeff276d284e83ac6d69282e8d93689e68d54accddc4956809cecbd5218ee89ea11f28f9c3b5ac991"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
+

@@ -1,0 +1,9 @@
+{
+  "realistic_drops.setting.size": "Taille",
+  "realistic_drops.setting.size.tooltip": "La taille des objets au sol, en pourcent",
+  "realistic_drops.setting.tumble": "Culbute en tombant",
+  "realistic_drops.setting.tumble.tooltip": "Les objets tournent en l'air. Désactivé : ils tombent à plat",
+  "realistic_drops.setting.discord": "Discord",
+  "realistic_drops.setting.discord.tooltip": "Le Discord du mod : discord.com/invite/K5HhUzF38W",
+  "realistic_drops.setting.discord.open": "Ouvrir"
+}

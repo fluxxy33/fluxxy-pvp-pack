@@ -1,0 +1,17 @@
+{
+  "rarity_tooltips.setting.tooltips": "Infobulles encadrées",
+  "rarity_tooltips.setting.tooltips.tooltip": "Un cadre dessiné, dans la couleur de l'objet. Les objets ordinaires gardent l'infobulle du jeu",
+  "rarity_tooltips.setting.slots": "Emplacements",
+  "rarity_tooltips.setting.slots.tooltip": "Comment un emplacement montre la couleur de son objet",
+  "rarity_tooltips.setting.slots.off": "Désactivé",
+  "rarity_tooltips.setting.slots.border": "Bordure",
+  "rarity_tooltips.setting.slots.glow": "Lueur",
+  "rarity_tooltips.setting.slots.both": "Bordure et lueur",
+  "rarity_tooltips.setting.hotbar": "Aussi sur la barre d'action",
+  "rarity_tooltips.setting.hotbar.tooltip": "La barre d'action et les autres icônes d'objets hors des emplacements d'un conteneur",
+  "rarity_tooltips.setting.valuables": "Matériaux précieux",
+  "rarity_tooltips.setting.valuables.tooltip": "Diamant, netherite, émeraude, etc. ont leur propre couleur, même si le jeu les dit communs",
+  "rarity_tooltips.setting.discord": "Discord",
+  "rarity_tooltips.setting.discord.tooltip": "Le Discord du mod : discord.com/invite/K5HhUzF38W",
+  "rarity_tooltips.setting.discord.open": "Ouvrir"
+}

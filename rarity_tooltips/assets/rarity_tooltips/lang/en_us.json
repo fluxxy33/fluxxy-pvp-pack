@@ -1,0 +1,17 @@
+{
+  "rarity_tooltips.setting.tooltips": "Framed tooltips",
+  "rarity_tooltips.setting.tooltips.tooltip": "A drawn frame in the item's colour. Ordinary items keep the game's own tooltip",
+  "rarity_tooltips.setting.slots": "Slots",
+  "rarity_tooltips.setting.slots.tooltip": "How a slot shows the colour of the item in it",
+  "rarity_tooltips.setting.slots.off": "Off",
+  "rarity_tooltips.setting.slots.border": "Border",
+  "rarity_tooltips.setting.slots.glow": "Glow",
+  "rarity_tooltips.setting.slots.both": "Border and glow",
+  "rarity_tooltips.setting.hotbar": "On the hotbar too",
+  "rarity_tooltips.setting.hotbar.tooltip": "The hotbar and other item icons outside a container's slots",
+  "rarity_tooltips.setting.valuables": "Valuable materials",
+  "rarity_tooltips.setting.valuables.tooltip": "Diamond, netherite, emerald and the like have a colour of their own, though the game calls them common",
+  "rarity_tooltips.setting.discord": "Discord",
+  "rarity_tooltips.setting.discord.tooltip": "The mod's Discord: discord.com/invite/K5HhUzF38W",
+  "rarity_tooltips.setting.discord.open": "Open"
+}

@@ -1,0 +1,16 @@
+{
+  "loot_beams_glow.setting.items": "Objets qui brillent",
+  "loot_beams_glow.setting.items.tooltip": "Précieux : objets rares, minerais et équipement en diamant, netherite, etc., et objets auxquels un serveur a donné un nom coloré",
+  "loot_beams_glow.setting.items.rare": "Rares seulement",
+  "loot_beams_glow.setting.items.valuable": "Précieux",
+  "loot_beams_glow.setting.items.all": "Tout",
+  "loot_beams_glow.setting.height": "Hauteur des faisceaux",
+  "loot_beams_glow.setting.height.tooltip": "La hauteur des faisceaux, en pourcent. À 0, il ne reste que la lueur au sol",
+  "loot_beams_glow.setting.names": "Noms des objets",
+  "loot_beams_glow.setting.names.tooltip": "Le nom et le nombre au-dessus des objets brillants près de vous",
+  "loot_beams_glow.setting.sound": "Son de butin",
+  "loot_beams_glow.setting.sound.tooltip": "Un tintement quand un objet rare ou épique tombe près de vous",
+  "loot_beams_glow.setting.discord": "Discord",
+  "loot_beams_glow.setting.discord.tooltip": "Le Discord du mod : discord.com/invite/K5HhUzF38W",
+  "loot_beams_glow.setting.discord.open": "Ouvrir"
+}
