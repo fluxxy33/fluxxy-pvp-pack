@@ -56,6 +56,21 @@ jobs:
           - id: bushy_leaves
             name: Bushy Leaves
             once: true
+          - id: lucky_blocks
+            name: Lucky Blocks
+            once: true
+          - id: natural_disasters
+            name: Natural Disasters
+            once: true
+          - id: grappling_hooks
+            name: Grappling Hooks
+            once: true
+          - id: npcs_and_quests
+            name: "NPCs, Quests & Shops"
+            once: true
+          - id: something_in_the_dark
+            name: "Something in the Dark: Cave Horror"
+            once: true
     env:
       ID: ${{ matrix.id }}
       GH_TOKEN: ${{ github.token }}
