@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "lucky_blocks:lucky_block"
+    },
+    "title": {
+      "translate": "advancements.lucky_blocks.root.title"
+    },
+    "description": {
+      "translate": "advancements.lucky_blocks.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:block/gold_block"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,467 @@
+# What a Lucky Block can do. [id LUCK flags], then its steps: "TICK step".
+# LUCK goes from -100 (dreadful) to 100 (wonderful). Flags: terrain (it changes blocks), rare,
+# infernal or void (only from that block, and its most likely surprises).
+# Steps: drop ITEM COUNT | fountain ITEM COUNT (one by one) | mob KIND COUNT NBT (around the block) |
+# any command, run as the player, from where the block was.
+
+[diamond_shower 85]
+0 fountain diamond 9
+[emerald_shower 70]
+0 fountain emerald 16
+[gold_rush 60]
+0 fountain gold_ingot 14
+4 fountain raw_gold 10
+[iron_harvest 45]
+0 fountain iron_ingot 20
+[netherite_gift 100 rare]
+0 drop netherite_ingot 2
+0 particle minecraft:flame ~ ~1 ~ 0.4 0.6 0.4 0.03 60
+[ancient_find 90 rare]
+0 fountain ancient_debris 4
+0 drop netherite_upgrade_smithing_template 1
+[coal_mine 20]
+0 fountain coal 30
+[lapis_and_books 45]
+0 fountain lapis_lazuli 24
+0 fountain book 12
+10 drop enchanting_table 1
+[golden_apples 70]
+0 fountain golden_apple 5
+[enchanted_apple 95 rare]
+0 drop enchanted_golden_apple 2
+[feast 35]
+0 fountain cooked_beef 12
+4 fountain golden_carrot 10
+8 fountain pumpkin_pie 6
+12 fountain cookie 12
+[cake_party 40 terrain]
+0 setblock ~ ~ ~ cake
+2 setblock ~2 ~ ~ cake keep
+4 setblock ~-2 ~ ~ cake keep
+6 setblock ~ ~ ~2 cake keep
+8 setblock ~ ~ ~-2 cake keep
+10 fountain firework_rocket[fireworks={explosions:[{shape:"burst",colors:[I;16711935,65535]}],flight_duration:1}] 6
+[lucky_sword 90]
+0 drop diamond_sword[custom_name={translate:"lucky_blocks.item.sword",fallback:"Lucky Blade",color:"gold",italic:false},enchantments={sharpness:6,looting:4,unbreaking:4,sweeping_edge:4},rarity=epic] 1
+[lucky_pickaxe 90]
+0 drop diamond_pickaxe[custom_name={translate:"lucky_blocks.item.pickaxe",fallback:"Lucky Pick",color:"gold",italic:false},enchantments={efficiency:6,fortune:4,unbreaking:4},rarity=epic] 1
+[lucky_bow 85]
+0 drop bow[custom_name={translate:"lucky_blocks.item.bow",fallback:"Lucky Bow",color:"gold",italic:false},enchantments={power:6,infinity:1,flame:1,unbreaking:3},rarity=epic] 1
+0 drop arrow 16
+[lucky_mace 95 rare]
+0 drop mace[custom_name={translate:"lucky_blocks.item.mace",fallback:"Lucky Hammer",color:"gold",italic:false},enchantments={density:5,wind_burst:2,unbreaking:3},rarity=epic] 1
+0 drop wind_charge 24
+[lucky_trident 80]
+0 drop trident[custom_name={translate:"lucky_blocks.item.trident",fallback:"Lucky Trident",color:"gold",italic:false},enchantments={loyalty:3,impaling:5,channeling:1,unbreaking:3},rarity=epic] 1
+[lucky_rod 55]
+0 drop fishing_rod[custom_name={translate:"lucky_blocks.item.rod",fallback:"Lucky Rod",color:"gold",italic:false},enchantments={luck_of_the_sea:5,lure:3,unbreaking:3}] 1
+[lucky_boots 75]
+0 drop diamond_boots[custom_name={translate:"lucky_blocks.item.boots",fallback:"Lucky Boots",color:"gold",italic:false},enchantments={feather_falling:6,depth_strider:3,soul_speed:3,protection:4,unbreaking:3},rarity=epic] 1
+[diamond_armor 85]
+0 fountain diamond_helmet[enchantments={protection:3}] 1
+4 fountain diamond_chestplate[enchantments={protection:3}] 1
+8 fountain diamond_leggings[enchantments={protection:3}] 1
+12 fountain diamond_boots[enchantments={protection:3}] 1
+[starter_kit 30]
+0 fountain iron_pickaxe 1
+2 fountain iron_axe 1
+4 fountain iron_sword 1
+6 fountain shield 1
+8 fountain bread 8
+10 fountain torch 16
+[totems 85]
+0 drop totem_of_undying 2
+0 particle minecraft:totem_of_undying ~ ~1 ~ 0.3 0.5 0.3 0.5 80
+[wings 95 rare]
+0 drop elytra 1
+0 drop firework_rocket[fireworks={flight_duration:3}] 32
+[spellbooks 65]
+0 fountain enchanted_book[stored_enchantments={mending:1}] 1
+4 fountain enchanted_book[stored_enchantments={protection:4}] 1
+8 fountain enchanted_book[stored_enchantments={efficiency:5}] 1
+12 fountain enchanted_book[stored_enchantments={sharpness:5}] 1
+16 fountain enchanted_book[stored_enchantments={unbreaking:3}] 1
+[wisdom 55]
+0 mob experience_orb 24 {Value:12s}
+10 mob experience_orb 24 {Value:12s}
+[pearls 40]
+0 fountain ender_pearl 12
+[music_night 35]
+0 fountain music_disc_cat 1
+4 fountain music_disc_pigstep 1
+8 fountain music_disc_otherside 1
+12 drop jukebox 1
+12 mob parrot 3
+[traveller_pack 35]
+0 fountain saddle 1
+3 fountain name_tag 3
+6 fountain lead 3
+9 fountain spyglass 1
+12 fountain compass 1
+[eggs 50]
+0 fountain cow_spawn_egg 2
+3 fountain sheep_spawn_egg 2
+6 fountain axolotl_spawn_egg 2
+9 fountain panda_spawn_egg 2
+12 fountain villager_spawn_egg 2
+[more_luck 75]
+0 fountain lucky_blocks:lucky_block 4
+[fortune_block 80]
+0 fountain lucky_blocks:fortune_block 2
+[every_block 65]
+0 fountain lucky_blocks:infernal_block 1
+4 fountain lucky_blocks:void_block 1
+8 fountain lucky_blocks:rainbow_block 1
+12 fountain lucky_blocks:cursed_block 1
+[treasure_chest 70 terrain]
+0 setblock ~ ~ ~ chest{LootTable:"minecraft:chests/buried_treasure"}
+0 particle minecraft:end_rod ~ ~0.7 ~ 0.4 0.4 0.4 0.05 40
+[smith_chest 55 terrain]
+0 setblock ~ ~ ~ chest{LootTable:"minecraft:chests/village/village_weaponsmith"}
+[city_chest 85 terrain rare]
+0 setblock ~ ~ ~ purple_shulker_box{LootTable:"minecraft:chests/end_city_treasure"}
+[mansion_chest 60 terrain]
+0 setblock ~ ~ ~ barrel{LootTable:"minecraft:chests/woodland_mansion"}
+[beacon 90 terrain rare]
+0 fill ~-1 ~ ~-1 ~1 ~ ~1 iron_block
+4 setblock ~ ~1 ~ beacon
+4 drop diamond 1
+[ore_pillar 65 terrain]
+0 setblock ~ ~ ~ coal_ore
+3 setblock ~ ~1 ~ iron_ore
+6 setblock ~ ~2 ~ gold_ore
+9 setblock ~ ~3 ~ redstone_ore
+12 setblock ~ ~4 ~ lapis_ore
+15 setblock ~ ~5 ~ emerald_ore
+18 setblock ~ ~6 ~ diamond_ore
+18 playsound minecraft:block.anvil.land block @a ~ ~ ~ 1 1.6
+[diamond_tree 85 terrain]
+0 fill ~ ~ ~ ~ ~4 ~ oak_log
+3 fill ~-2 ~3 ~-2 ~2 ~4 ~2 oak_leaves[persistent=true] keep
+6 fill ~-1 ~5 ~-1 ~1 ~5 ~1 oak_leaves[persistent=true] keep
+9 setblock ~1 ~3 ~1 diamond_ore
+9 setblock ~-1 ~3 ~-1 diamond_ore
+9 setblock ~-2 ~4 ~1 diamond_ore
+9 setblock ~2 ~4 ~-1 diamond_ore
+9 setblock ~ ~5 ~ emerald_block
+[pyramid 60 terrain]
+0 fill ~-4 ~ ~-4 ~4 ~ ~4 sandstone
+3 fill ~-3 ~1 ~-3 ~3 ~1 ~3 sandstone
+6 fill ~-2 ~2 ~-2 ~2 ~2 ~2 sandstone
+9 fill ~-1 ~3 ~-1 ~1 ~3 ~1 sandstone
+12 setblock ~ ~4 ~ gold_block
+12 fill ~-1 ~1 ~-1 ~1 ~2 ~1 air
+12 setblock ~ ~1 ~ chest{LootTable:"minecraft:chests/desert_pyramid"}
+12 setblock ~1 ~1 ~ torch
+[wishing_well 55 terrain]
+0 fill ~-1 ~ ~-1 ~1 ~ ~1 mossy_stone_bricks
+0 setblock ~ ~ ~ water
+4 setblock ~-1 ~1 ~-1 oak_fence
+4 setblock ~1 ~1 ~1 oak_fence
+4 setblock ~-1 ~1 ~1 oak_fence
+4 setblock ~1 ~1 ~-1 oak_fence
+8 fill ~-1 ~2 ~-1 ~1 ~2 ~1 oak_slab
+8 setblock ~ ~2 ~ glowstone
+20 fountain gold_nugget 16
+30 fountain diamond 2
+[rainbow_wool 25 terrain]
+0 fill ~-1 ~ ~ ~1 ~ ~ red_wool
+2 fill ~-1 ~1 ~ ~1 ~1 ~ orange_wool
+4 fill ~-1 ~2 ~ ~1 ~2 ~ yellow_wool
+6 fill ~-1 ~3 ~ ~1 ~3 ~ lime_wool
+8 fill ~-1 ~4 ~ ~1 ~4 ~ light_blue_wool
+10 fill ~-1 ~5 ~ ~1 ~5 ~ purple_wool
+[wolf_pack 60]
+0 mob wolf 3 {Owner:{owner},CollarColor:4b,equipment:{body:{id:"minecraft:wolf_armor",count:1}}}
+0 fountain bone 6
+[cat_army 50]
+0 mob cat 4 {Owner:{owner}}
+0 fountain cod 8
+[noble_steed 65]
+0 mob horse 1 {Tame:1b,Owner:{owner},attributes:[{id:"minecraft:movement_speed",base:0.34},{id:"minecraft:jump_strength",base:1.0}],equipment:{saddle:{id:"minecraft:saddle",count:1},body:{id:"minecraft:diamond_horse_armor",count:1}}}
+[sky_ride 75 rare]
+0 mob happy_ghast 1 {equipment:{body:{id:"minecraft:yellow_harness",count:1}}}
+[iron_guard 50]
+0 mob iron_golem 2 {PlayerCreated:1b}
+[bargain 75]
+0 mob villager 1 {CustomName:{translate:"lucky_blocks.mob.trader",fallback:"Generous Gerald",color:"gold"},VillagerData:{profession:"minecraft:librarian",level:5,type:"minecraft:plains"},Offers:{Recipes:[{buy:{id:"minecraft:emerald",count:1},sell:{id:"minecraft:diamond",count:3},maxUses:5},{buy:{id:"minecraft:dirt",count:16},sell:{id:"minecraft:emerald",count:4},maxUses:6},{buy:{id:"minecraft:emerald",count:8},sell:{id:"minecraft:enchanted_book",count:1,components:{"minecraft:stored_enchantments":{"minecraft:mending":1}}},maxUses:3}]}}
+0 drop emerald 3
+[party_sheep 30]
+0 mob sheep 8 {CustomName:"jeb_"}
+[upside_down 15]
+0 mob cow 3 {CustomName:"Dinnerbone"}
+0 mob pig 3 {CustomName:"Dinnerbone"}
+[axolotls 35 terrain]
+0 fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 water
+2 mob axolotl 4 {Variant:4}
+[bee_garden 40 terrain]
+0 setblock ~ ~ ~ bee_nest
+4 mob bee 4
+4 fountain honey_bottle 4
+[fireworks 30]
+0 summon firework_rocket ~ ~1 ~ {LifeTime:20,FireworksItem:{id:"firework_rocket",count:1,components:{fireworks:{explosions:[{shape:"large_ball",colors:[I;16711680,16776960],has_twinkle:1b}]}}}}
+10 summon firework_rocket ~2 ~1 ~1 {LifeTime:22,FireworksItem:{id:"firework_rocket",count:1,components:{fireworks:{explosions:[{shape:"star",colors:[I;65280,65535],has_trail:1b}]}}}}
+20 summon firework_rocket ~-2 ~1 ~-1 {LifeTime:24,FireworksItem:{id:"firework_rocket",count:1,components:{fireworks:{explosions:[{shape:"burst",colors:[I;16711935,8388863]}]}}}}
+30 summon firework_rocket ~1 ~1 ~-2 {LifeTime:26,FireworksItem:{id:"firework_rocket",count:1,components:{fireworks:{explosions:[{shape:"large_ball",colors:[I;16755200,16777215],has_trail:1b,has_twinkle:1b}]}}}}
+40 fountain diamond 2
+[superhero 60]
+0 effect give @s speed 120 2
+0 effect give @s jump_boost 120 2
+0 effect give @s strength 120 1
+0 effect give @s resistance 120 1
+[miner_fever 50]
+0 effect give @s haste 300 2
+0 effect give @s night_vision 300 0
+[second_wind 45]
+0 effect give @s regeneration 30 2
+0 effect give @s absorption 180 4
+0 effect give @s saturation 5 1
+[village_hero 40]
+0 effect give @s hero_of_the_village 1200 2
+[deep_diver 35]
+0 effect give @s water_breathing 600 0
+0 effect give @s dolphins_grace 600 0
+0 effect give @s conduit_power 600 0
+[tiny 5]
+0 attribute @s minecraft:scale modifier add lucky_blocks:size -0.65 add_multiplied_base
+0 playsound minecraft:entity.puffer_fish.blow_out player @a ~ ~ ~ 1 1.8
+1200 attribute @s minecraft:scale modifier remove lucky_blocks:size
+[giant 10]
+0 attribute @s minecraft:scale modifier add lucky_blocks:size 2 add_multiplied_base
+0 attribute @s minecraft:step_height modifier add lucky_blocks:step 1 add_value
+0 playsound minecraft:entity.puffer_fish.blow_up player @a ~ ~ ~ 1 0.6
+1200 attribute @s minecraft:scale modifier remove lucky_blocks:size
+1200 attribute @s minecraft:step_height modifier remove lucky_blocks:step
+[moon_walk 15]
+0 attribute @s minecraft:gravity modifier add lucky_blocks:gravity -0.8 add_multiplied_base
+0 attribute @s minecraft:safe_fall_distance modifier add lucky_blocks:fall 100 add_value
+1200 attribute @s minecraft:gravity modifier remove lucky_blocks:gravity
+1400 attribute @s minecraft:safe_fall_distance modifier remove lucky_blocks:fall
+[to_the_moon 0]
+0 playsound minecraft:entity.firework_rocket.launch player @a ~ ~ ~ 1 0.7
+0 effect give @s levitation 4 24
+80 effect give @s slow_falling 40 0
+[slime_floor 10 terrain]
+0 fill ~-3 ~-1 ~-3 ~3 ~-1 ~3 slime_block
+10 effect give @s jump_boost 30 3
+[chicken_rain 5]
+0 mob chicken 6 {fall:9}
+10 mob chicken 6 {fall:9}
+20 mob chicken 6 {fall:9}
+20 fountain egg 8
+[fish_rain 0]
+0 mob cod 6 {fall:7}
+8 mob salmon 6 {fall:7}
+16 mob tropical_fish 6 {fall:7}
+[ghost 10]
+0 effect give @s invisibility 90 0
+0 effect give @s glowing 5 0
+[mystery_trip -5]
+0 playsound minecraft:entity.enderman.teleport player @a ~ ~ ~ 1 1
+0 spreadplayers ~ ~ 20 200 false @s
+2 playsound minecraft:entity.enderman.teleport player @a ~ ~ ~ 1 1
+2 drop compass 1
+[nice_try -10 terrain]
+0 setblock ~ ~ ~ chest{Items:[{Slot:13b,id:"minecraft:dirt",count:1,components:{"minecraft:custom_name":{translate:"lucky_blocks.item.dirt",fallback:"Better luck next time",italic:false,color:"yellow"}}}]}
+[only_junk -15]
+0 fountain dirt 8
+4 fountain rotten_flesh 8
+8 fountain dead_bush 4
+12 fountain stick 6
+[false_alarm -5]
+0 playsound minecraft:entity.creeper.primed hostile @a ~ ~ ~ 1 1
+12 playsound minecraft:entity.tnt.primed block @a ~ ~ ~ 1 1
+50 playsound minecraft:entity.villager.celebrate neutral @a ~ ~ ~ 1 1
+50 fountain poppy 8
+[pumpkin_head -20]
+0 execute unless items entity @s armor.head * run item replace entity @s armor.head with carved_pumpkin
+0 playsound minecraft:entity.witch.celebrate hostile @a ~ ~ ~ 1 1
+[tnt_rain -70 terrain]
+0 mob tnt 3 {fall:8,fuse:50s}
+12 mob tnt 3 {fall:8,fuse:50s}
+24 mob tnt 3 {fall:8,fuse:50s}
+[one_tnt -40 terrain]
+0 summon tnt ~ ~ ~ {fuse:45s}
+0 playsound minecraft:entity.tnt.primed block @a ~ ~ ~ 1 1
+[bait -55 terrain]
+0 setblock ~ ~ ~ diamond_block
+50 summon tnt ~ ~1 ~ {fuse:25s}
+50 playsound minecraft:entity.tnt.primed block @a ~ ~ ~ 1 1
+[anvil_drop -45 terrain]
+0 playsound minecraft:block.anvil.use block @a ~ ~ ~ 1 0.6
+0 execute at @s run summon falling_block ~ ~14 ~ {BlockState:"minecraft:anvil",Time:1,HurtEntities:1b,FallHurtAmount:1.5f,FallHurtMax:12}
+[cage -50 terrain]
+0 execute at @s run fill ~-1 ~-1 ~-1 ~1 ~3 ~1 iron_bars outline
+0 execute at @s run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 stone_bricks
+0 execute at @s run fill ~-1 ~3 ~-1 ~1 ~3 ~1 stone_bricks
+20 mob zombie 3
+[water_box -45 terrain]
+0 execute at @s run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 glass outline
+10 execute at @s run fill ~-1 ~ ~-1 ~1 ~2 ~1 water keep
+10 drop iron_pickaxe 1
+[pitfall -55 terrain]
+0 playsound minecraft:block.pointed_dripstone.break block @a ~ ~ ~ 1 0.6
+10 execute at @s run fill ~-1 ~-1 ~-1 ~1 ~-16 ~1 air
+10 execute at @s run fill ~-1 ~-17 ~-1 ~1 ~-17 ~1 water
+[sand_slide -30 terrain]
+0 mob falling_block 9 {fall:8,BlockState:"minecraft:sand",Time:1}
+6 mob falling_block 9 {fall:8,BlockState:"minecraft:red_sand",Time:1}
+12 mob falling_block 9 {fall:8,BlockState:"minecraft:sand",Time:1}
+[web_trap -40 terrain]
+0 fill ~-3 ~ ~-3 ~3 ~2 ~3 cobweb keep
+10 mob spider 3
+10 mob cave_spider 2
+[cactus_ring -25 terrain]
+0 fill ~-2 ~-1 ~-2 ~2 ~-1 ~2 sand
+2 setblock ~2 ~ ~2 cactus keep
+2 setblock ~-2 ~ ~2 cactus keep
+2 setblock ~2 ~ ~-2 cactus keep
+2 setblock ~-2 ~ ~-2 cactus keep
+2 setblock ~2 ~ ~ cactus keep
+2 setblock ~-2 ~ ~ cactus keep
+2 setblock ~ ~ ~2 cactus keep
+2 setblock ~ ~ ~-2 cactus keep
+[ice_age -25 terrain]
+0 fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 blue_ice
+0 fill ~-4 ~ ~-4 ~4 ~ ~4 snow[layers=3] keep
+10 mob stray 3
+[zombie_horde -50]
+0 mob zombie 5
+20 mob zombie 4 {equipment:{mainhand:{id:"minecraft:iron_sword",count:1}}}
+30 mob husk 2
+[tiny_terror -60]
+0 mob zombie 3 {IsBaby:1b,equipment:{head:{id:"minecraft:diamond_helmet",count:1},mainhand:{id:"minecraft:diamond_sword",count:1}}}
+[sharpshooters -50]
+0 mob skeleton 5 {equipment:{mainhand:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":2}}},head:{id:"minecraft:leather_helmet",count:1}}}
+[creeper_hug -55 terrain]
+0 mob creeper 4
+[charged_creeper -75 terrain]
+0 mob creeper 1 {powered:1b}
+0 summon lightning_bolt ~ ~ ~
+[silverfish_nest -35]
+0 mob silverfish 10
+[witch_coven -45]
+0 mob witch 3
+0 playsound minecraft:entity.witch.celebrate hostile @a ~ ~ ~ 1 1
+[big_slime -40]
+0 mob slime 1 {Size:7}
+[ravager -65]
+0 mob ravager 1
+0 playsound minecraft:event.raid.horn hostile @a ~ ~ ~ 60 1
+[illagers -65]
+0 mob pillager 3
+0 mob vindicator 2
+20 mob evoker 1
+[the_wither -100 rare terrain]
+0 playsound minecraft:entity.wither.ambient hostile @a ~ ~ ~ 1 0.6
+40 summon wither ~ ~2 ~ {Invul:120}
+[warden -95 rare]
+0 effect give @s darkness 12 0
+0 playsound minecraft:entity.warden.nearby_closest hostile @a ~ ~ ~ 1 1
+50 summon warden ~3 ~ ~3
+[thunder_wrath -50 terrain]
+0 summon lightning_bolt ~3 ~ ~
+8 summon lightning_bolt ~-3 ~ ~2
+16 summon lightning_bolt ~2 ~ ~-3
+24 summon lightning_bolt ~-2 ~ ~-2
+32 summon lightning_bolt ~ ~ ~3
+[angry_bees -35]
+0 mob bee 7 {angry_at:{owner},anger_end_time:{soon}L}
+[killer_rabbit -45]
+0 mob rabbit 3 {RabbitType:99}
+[phantoms -40]
+0 mob phantom 4 {fall:12}
+[dizzy -30]
+0 effect give @s nausea 15 0
+0 effect give @s blindness 8 0
+[exhausted -35]
+0 effect give @s slowness 30 2
+0 effect give @s mining_fatigue 60 1
+0 effect give @s hunger 30 1
+[poisoned -40]
+0 effect give @s poison 12 1
+[hot_potato -30 terrain]
+0 fill ~-2 ~ ~-2 ~2 ~ ~2 fire keep
+0 fountain baked_potato 10
+[mimic -45]
+0 mob zombie 1 {CustomName:{translate:"lucky_blocks.mob.guardian",fallback:"Treasure Guardian",color:"red"},CustomNameVisible:1b,attributes:[{id:"minecraft:max_health",base:60},{id:"minecraft:scale",base:1.8},{id:"minecraft:attack_damage",base:7}],Health:60f,PersistenceRequired:1b,equipment:{head:{id:"minecraft:golden_helmet",count:1},mainhand:{id:"minecraft:diamond_block",count:4}},drop_chances:{mainhand:2.0f,head:0.0f}}
+[piggy_bank 20]
+0 mob pig 1 {CustomName:{translate:"lucky_blocks.mob.piggy",fallback:"Piggy Bank",color:"gold"},CustomNameVisible:1b,DeathLootTable:"lucky_blocks:entities/piggy_bank",attributes:[{id:"minecraft:movement_speed",base:0.5}]}
+[lucky_duel 25]
+0 mob zombie 1 {CustomName:{translate:"lucky_blocks.mob.duelist",fallback:"Sir Lucky",color:"yellow"},CustomNameVisible:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:golden_helmet",count:1},chest:{id:"minecraft:golden_chestplate",count:1},legs:{id:"minecraft:golden_leggings",count:1},feet:{id:"minecraft:golden_boots",count:1},mainhand:{id:"minecraft:golden_sword",count:1}},drop_chances:{mainhand:1.0f,head:1.0f,chest:1.0f,legs:1.0f,feet:1.0f}}
+
+[nether_riches 80 infernal]
+0 fountain ancient_debris 3
+4 fountain gold_block 3
+8 fountain quartz 24
+[wither_skulls 70 infernal rare]
+0 fountain wither_skeleton_skull 3
+0 drop soul_sand 4
+[alchemy 60 infernal]
+0 fountain blaze_rod 8
+4 fountain nether_wart 16
+8 fountain ghast_tear 3
+12 drop brewing_stand 1
+[fireproof 55 infernal]
+0 effect give @s fire_resistance 1200 0
+0 effect give @s strength 120 1
+[lava_strider 40 infernal]
+0 mob strider 1 {equipment:{saddle:{id:"minecraft:saddle",count:1}}}
+0 drop warped_fungus_on_a_stick 1
+[piglin_deal 50 infernal]
+0 mob piglin 3 {IsImmuneToZombification:1b,IsBaby:1b}
+0 drop gold_ingot 32
+0 drop golden_helmet 1
+[blaze_trio -60 infernal]
+0 mob blaze 3
+[ghast_cry -60 infernal terrain]
+0 mob ghast 1 {fall:10}
+[magma_leap -45 infernal]
+0 mob magma_cube 2 {Size:4}
+[wither_knights -65 infernal]
+0 mob wither_skeleton 4 {equipment:{mainhand:{id:"minecraft:stone_sword",count:1}}}
+[hoglins -55 infernal]
+0 mob zoglin 2
+[eruption -60 infernal terrain]
+0 playsound minecraft:block.lava.extinguish block @a ~ ~ ~ 1 0.5
+0 setblock ~ ~ ~ magma_block
+10 setblock ~ ~1 ~ lava
+10 particle minecraft:lava ~ ~1 ~ 1 1 1 0 80
+
+[elytra_flight 95 void rare]
+0 drop elytra 1
+0 drop firework_rocket[fireworks={flight_duration:2}] 32
+[end_riches 70 void]
+0 fountain ender_pearl 10
+4 fountain ender_eye 6
+8 fountain chorus_fruit 12
+12 drop shulker_shell 3
+[shulker_gift 75 void terrain]
+0 setblock ~ ~ ~ magenta_shulker_box{LootTable:"minecraft:chests/end_city_treasure"}
+[crystals 60 void]
+0 fountain end_crystal 5
+0 drop obsidian 8
+[dragon_breath 50 void]
+0 fountain dragon_breath 8
+[weightless 35 void]
+0 effect give @s slow_falling 600 0
+0 effect give @s jump_boost 600 4
+[blink 0 void]
+0 spreadplayers ~ ~ 4 24 false @s
+0 playsound minecraft:entity.enderman.teleport player @a ~ ~ ~ 1 1
+15 spreadplayers ~ ~ 4 24 false @s
+15 playsound minecraft:entity.enderman.teleport player @a ~ ~ ~ 1 1.2
+30 spreadplayers ~ ~ 4 24 false @s
+30 playsound minecraft:entity.enderman.teleport player @a ~ ~ ~ 1 1.4
+[endermen -55 void]
+0 mob enderman 5 {angry_at:{owner},anger_end_time:{soon}L}
+[shulkers -45 void]
+0 mob shulker 4
+[endermites -35 void]
+0 mob endermite 12
+[lift_off -50 void]
+0 effect give @s levitation 6 9
+[void_grasp -45 void]
+0 effect give @s darkness 15 0
+0 effect give @s wither 6 1
+0 playsound minecraft:ambient.cave ambient @a ~ ~ ~ 1 0.6

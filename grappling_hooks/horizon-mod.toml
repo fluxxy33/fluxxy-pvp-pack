@@ -1,0 +1,14 @@
+id = "grappling_hooks"
+name = "Grappling Hooks"
+version = "1.0.0"
+description = "Swing from trees, climb cliffs and pull mobs to you: four hooks with real rope physics."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/grappling_hooks"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "c16d7ccc9475a15469dbaefcb7f6620a651b5ea4d2cbbcb12c15a181e615f15f903eca2d77bf514dd742b2c591c32d5284050d5a99de74c807354a21607e8fe1"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

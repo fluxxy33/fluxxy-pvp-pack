@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": [
+    "lucky_blocks:void_block"
+  ],
+  "step": "vegetal_decoration"
+}

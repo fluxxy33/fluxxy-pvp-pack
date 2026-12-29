@@ -1,0 +1,94 @@
+# Those who are ready to place, and who settle in villages.
+# [id skin held]  sell COUNT ITEM for COUNT ITEM  quest KEY GOAL AMOUNT TARGET -> COUNT ITEM, N xp
+
+[blacksmith efe iron_ingot]
+sell 1 iron_sword for 5 emerald
+sell 1 iron_pickaxe for 6 emerald
+sell 1 shield for 4 emerald
+sell 1 chainmail_chestplate for 9 emerald
+sell 1 emerald for 6 iron_ingot
+quest forge_fire bring 32 coal -> 6 emerald, 30 xp
+quest good_iron mine 24 iron_ore -> 1 iron_chestplate, 60 xp
+quest deep_metal mine 12 deepslate_iron_ore -> 1 diamond_pickaxe, 120 xp
+
+[baker alex bread]
+sell 6 bread for 1 emerald
+sell 1 cake for 2 emerald
+sell 4 pumpkin_pie for 1 emerald
+sell 1 emerald for 24 wheat
+quest empty_oven bring 48 wheat -> 5 emerald, 25 xp
+quest sweet_tooth bring 24 sugar -> 3 cake, 30 xp
+quest golden_loaf bring 8 gold_ingot -> 4 golden_apple, 80 xp
+
+[hunter kai crossbow]
+sell 16 arrow for 1 emerald
+sell 1 bow for 4 emerald
+sell 4 leather for 1 emerald
+sell 1 emerald for 24 rotten_flesh
+quest night_watch hunt 15 zombie -> 6 emerald, 50 xp
+quest rattle hunt 15 skeleton -> 32 spectral_arrow, 60 xp
+quest hiss hunt 10 creeper -> 1 diamond, 90 xp
+quest long_arms hunt 6 enderman -> 4 ender_pearl, 150 xp
+
+[miner noor iron_pickaxe]
+sell 16 torch for 1 emerald
+sell 4 tnt for 5 emerald
+sell 1 emerald for 32 cobbled_deepslate
+sell 3 emerald for 1 diamond
+quest light_below mine 32 coal_ore -> 64 torch, 40 xp
+quest blue_dust mine 12 lapis_ore -> 8 experience_bottle, 80 xp
+quest shine mine 5 deepslate_diamond_ore -> 2 diamond, 200 xp
+
+[fisher sunny fishing_rod]
+sell 1 fishing_rod for 2 emerald
+sell 6 cooked_cod for 1 emerald
+sell 1 nautilus_shell for 12 emerald
+sell 1 emerald for 12 cod
+quest full_net bring 16 cod -> 5 emerald, 40 xp
+quest red_fish bring 12 salmon -> 1 name_tag, 60 xp
+quest drowned_men hunt 12 drowned -> 2 nautilus_shell, 120 xp
+
+[gardener makena flower_pot]
+sell 8 bone_meal for 1 emerald
+sell 2 cherry_sapling for 3 emerald
+sell 4 sweet_berries for 1 emerald
+sell 1 emerald for 16 pumpkin
+quest bouquet bring 16 poppy -> 4 emerald, 20 xp
+quest green_thumb bring 24 oak_sapling -> 32 bone_meal, 40 xp
+quest honey bring 6 honey_bottle -> 1 bee_nest, 80 xp
+
+[wizard ari enchanted_book]
+sell 4 experience_bottle for 5 emerald
+sell 2 ender_pearl for 6 emerald
+sell 1 golden_apple for 8 emerald
+sell 1 emerald for 8 lapis_lazuli
+quest eight_eyes hunt 16 spider -> 6 experience_bottle, 60 xp
+quest brews hunt 6 witch -> 1 totem_of_undying, 200 xp
+quest burning_rods bring 8 blaze_rod -> 1 enchanted_golden_apple, 300 xp
+
+[explorer zuri compass]
+sell 1 map for 2 emerald
+sell 1 spyglass for 5 emerald
+sell 1 saddle for 6 emerald
+sell 2 lead for 1 emerald
+quest far_sands bring 16 cactus -> 8 emerald, 40 xp
+quest jungle_taste bring 16 cocoa_beans -> 1 spyglass, 60 xp
+quest other_side bring 32 crimson_stem -> 3 diamond, 150 xp
+
+[guard steve iron_sword]
+sell 1 iron_helmet for 4 emerald
+sell 1 iron_boots for 4 emerald
+sell 8 firework_rocket for 2 emerald
+sell 1 emerald for 16 bone
+quest patrol hunt 20 zombie -> 1 iron_sword, 60 xp
+quest crossbows hunt 10 pillager -> 12 emerald, 120 xp
+quest axes hunt 5 vindicator -> 1 diamond_sword, 250 xp
+
+[cook efe cooked_beef]
+sell 6 cooked_beef for 1 emerald
+sell 4 rabbit_stew for 3 emerald
+sell 8 baked_potato for 1 emerald
+sell 1 emerald for 14 beef
+quest big_stew bring 24 potato -> 12 cooked_beef, 30 xp
+quest mushrooms bring 16 brown_mushroom -> 5 emerald, 40 xp
+quest feast bring 32 cooked_chicken -> 8 golden_carrot, 80 xp

@@ -51,7 +51,7 @@ impl Frame {
 /// The item the game shows for the advancement its title `key` names: a client is not told.
 pub fn icon(key: &str) -> Option<&'static str> {
     let name = key.strip_prefix("advancements.")?.strip_suffix(".title")?;
-    include_str!("icons.txt")
+    include_str!("../data/advancement_banners/icons.txt")
         .lines()
         .filter_map(|line| line.split_once(' '))
         .find_map(|(advancement, item)| (advancement == name).then_some(item))

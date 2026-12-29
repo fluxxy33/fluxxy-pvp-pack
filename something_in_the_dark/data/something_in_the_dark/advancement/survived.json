@@ -1,0 +1,20 @@
+{
+  "parent": "something_in_the_dark:chased",
+  "display": {
+    "icon": {
+      "id": "something_in_the_dark:ward_candle"
+    },
+    "title": {
+      "translate": "advancements.something_in_the_dark.survived.title"
+    },
+    "description": {
+      "translate": "advancements.something_in_the_dark.survived.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

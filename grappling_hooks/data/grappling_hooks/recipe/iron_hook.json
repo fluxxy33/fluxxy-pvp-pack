@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:iron_ingot",
+    "o": "minecraft:tripwire_hook",
+    "s": "minecraft:string",
+    "l": "minecraft:lead"
+  },
+  "pattern": [
+    "#o#",
+    " # ",
+    "sls"
+  ],
+  "result": {
+    "id": "minecraft:warped_fungus_on_a_stick",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "grappling_hooks": {
+          "hook": "iron_hook"
+        }
+      },
+      "minecraft:item_name": {
+        "translate": "grappling_hooks.item.iron_hook",
+        "fallback": "Iron Grappling Hook"
+      },
+      "minecraft:item_model": "grappling_hooks:iron_hook",
+      "minecraft:max_damage": 400,
+      "minecraft:lore": [
+        {
+          "translate": "grappling_hooks.lore.iron_hook",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "grappling_hooks.lore.keys",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

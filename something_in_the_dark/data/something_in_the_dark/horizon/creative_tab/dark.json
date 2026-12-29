@@ -1,0 +1,9 @@
+{
+  "title": "itemGroup.something_in_the_dark",
+  "icon": "something_in_the_dark:ward_candle",
+  "items": [
+    "something_in_the_dark:ward_candle",
+    "something_in_the_dark:quiet_lantern",
+    "something_in_the_dark:black_heart"
+  ]
+}

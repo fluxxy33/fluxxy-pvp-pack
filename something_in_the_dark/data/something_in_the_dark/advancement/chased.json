@@ -1,0 +1,22 @@
+{
+  "parent": "something_in_the_dark:seen",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_boots"
+    },
+    "title": {
+      "translate": "advancements.something_in_the_dark.chased.title"
+    },
+    "description": {
+      "translate": "advancements.something_in_the_dark.chased.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

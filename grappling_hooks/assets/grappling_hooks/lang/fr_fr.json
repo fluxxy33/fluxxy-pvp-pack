@@ -1,0 +1,21 @@
+{
+  "grappling_hooks.item.iron_hook": "Grappin en fer",
+  "grappling_hooks.lore.iron_hook": "Portée : 28 blocs",
+  "grappling_hooks.item.golden_hook": "Grappin en or",
+  "grappling_hooks.lore.golden_hook": "Portée : 32 blocs",
+  "grappling_hooks.item.diamond_hook": "Grappin en diamant",
+  "grappling_hooks.lore.diamond_hook": "Portée : 48 blocs",
+  "grappling_hooks.item.netherite_hook": "Grappin en netherite",
+  "grappling_hooks.lore.netherite_hook": "Portée : 72 blocs",
+  "grappling_hooks.lore.keys": "Clic droit pour lancer et pour lâcher",
+  "grappling_hooks.hud.keys": "%1$s : remonter   %2$s : descendre   %3$s : lâcher",
+  "grappling_hooks.setting.tug": "Élan quand le grappin s'accroche",
+  "grappling_hooks.setting.tug.tooltip": "Une traction vers le grappin quand il s'accroche, pour lancer le balancier",
+  "grappling_hooks.setting.aim": "Montrer ce qui est à portée",
+  "grappling_hooks.setting.aim.tooltip": "Des repères autour du viseur bleuissent quand le grappin s'accrocherait",
+  "grappling_hooks.setting.sound": "Sons de ton grappin",
+  "grappling_hooks.setting.sound.tooltip": "Le lancer, l'accroche et le treuil",
+  "gamerule.category.grappling_hooks.grappling_hooks": "Grappins",
+  "gamerule.grappling_hooks.falls_hurt_after_a_swing": "Les chutes blessent après un balancier",
+  "gamerule.grappling_hooks.falls_hurt_after_a_swing.description": "Désactivé : le premier atterrissage après avoir lâché est sans danger"
+}

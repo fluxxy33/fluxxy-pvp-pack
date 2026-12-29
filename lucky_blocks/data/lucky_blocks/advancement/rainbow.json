@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "lucky_blocks:rainbow_block"
+    },
+    "title": {
+      "translate": "advancements.lucky_blocks.rainbow.title"
+    },
+    "description": {
+      "translate": "advancements.lucky_blocks.rainbow.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "lucky_blocks:root"
+}

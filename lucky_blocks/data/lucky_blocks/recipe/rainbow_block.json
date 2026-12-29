@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "lucky_blocks:lucky_block",
+    "o": "minecraft:nether_star"
+  },
+  "pattern": [
+    "###",
+    "#o#",
+    "###"
+  ],
+  "result": {
+    "id": "lucky_blocks:rainbow_block",
+    "count": 1
+  }
+}

@@ -184,8 +184,128 @@ def save(path, im):
     im.resize((N * SCALE, N * SCALE), Image.NEAREST).save(ROOT / path, optimize=True)
 
 
+def texture(path, box=None):
+    im = Image.open(ROOT / path).convert("RGBA")
+    return im.crop(box) if box else im
+
+
+def lucky():
+    im = ground((92, 60, 190), (26, 14, 70))
+    for i in range(16):
+        a, b = math.tau * i / 16, math.tau * (i + 0.5) / 16
+        ray = [(32, 33)] + [(32 + math.cos(t) * 60, 33 + math.sin(t) * 60) for t in (a, b)]
+        glow(im, lambda d: d.polygon(ray, fill=70), (190, 160, 255), 1)
+    glow(im, lambda d: d.ellipse((12, 13, 52, 53), fill=255), (255, 214, 90), 6, 0.8)
+    face = texture("lucky_blocks/assets/lucky_blocks/textures/block/lucky_block.png", (0, 0, 16, 16))
+    big = face.resize((38, 38), Image.NEAREST)
+    ImageDraw.Draw(im).rectangle((12, 13, 51, 52), fill=(60, 30, 6, 255))
+    im.alpha_composite(big, (13, 14))
+    draw = ImageDraw.Draw(im)
+    for x, y, s in ((6, 10, 2), (56, 8, 2), (57, 44, 1), (5, 47, 2), (30, 5, 1), (45, 57, 2), (20, 58, 1)):
+        draw.rectangle((x, y - s, x, y + s), fill=(255, 246, 200, 255))
+        draw.rectangle((x - s, y, x + s, y), fill=(255, 246, 200, 255))
+    return im
+
+
+def tornado():
+    im = ground((88, 104, 128), (30, 36, 52))
+    draw = ImageDraw.Draw(im)
+    dice = random.Random(7)
+    draw.rectangle((0, 54, 63, 63), fill=(58, 104, 44, 255))
+    draw.rectangle((0, 54, 63, 55), fill=(98, 158, 66, 255))
+    for y in range(4, 57):
+        t = (57 - y) / 53
+        half = 3 + 23 * t ** 1.6
+        middle = 32 + math.sin(y / 7) * 2.6 * (1 - t)
+        for x in range(64):
+            at = (x - middle) / half
+            if abs(at) <= 1:
+                light = 0.62 + 0.38 * math.sin(at * 2.4 + y * 0.8) - 0.28 * abs(at)
+                base = (226, 214, 190)
+                im.putpixel((x, y), tuple(int(max(40, min(255, c * light + 40))) for c in base) + (255,))
+    for x, y in ((8, 36), (13, 25), (50, 40), (55, 29), (20, 46), (46, 49)):
+        x, y = x + dice.randint(-1, 1), y + dice.randint(-1, 1)
+        draw.rectangle((x, y, x + 4, y + 4), fill=(121, 85, 58, 255))
+        draw.rectangle((x, y, x + 4, y + 1), fill=(110, 170, 74, 255))
+    bolt = [(9, 4), (13, 4), (10, 11), (14, 11), (6, 21), (8, 14), (5, 14)]
+    draw.polygon(bolt, fill=(255, 236, 130, 255))
+    return im
+
+
+def hook():
+    im = ground((44, 122, 150), (12, 40, 62))
+    draw = ImageDraw.Draw(im)
+    for i in range(60):
+        t = i / 59
+        x, y = 4 + 22 * t, 62 - 26 * t ** 0.7
+        c = (214, 172, 110) if i // 3 % 2 else (150, 108, 62)
+        draw.rectangle((x, y, x + 3, y + 3), fill=c + (255,))
+    glow(im, lambda d: d.ellipse((16, 6, 58, 48), fill=255), (120, 255, 240), 7, 0.55)
+    item = texture("grappling_hooks/assets/grappling_hooks/textures/item/diamond_hook.png")
+    big = item.resize((48, 48), Image.NEAREST)
+    shade = Image.new("RGBA", big.size, (4, 16, 26, 255))
+    shade.putalpha(big.getchannel("A"))
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 2)):
+        im.alpha_composite(shade, (10 + dx, 5 + dy))
+    im.alpha_composite(big, (10, 5))
+    return im
+
+
+def quests():
+    im = ground((74, 132, 74), (22, 52, 34))
+    draw = ImageDraw.Draw(im)
+    skin, hair, dark = (222, 172, 128), (112, 66, 34), (30, 22, 18)
+    draw.rectangle((13, 45, 50, 63), fill=(150, 54, 46, 255), outline=dark + (255,))
+    draw.rectangle((28, 45, 35, 63), fill=(232, 220, 190, 255))
+    draw.rectangle((18, 20, 45, 47), fill=dark + (255,))
+    draw.rectangle((19, 21, 44, 46), fill=skin + (255,))
+    draw.rectangle((19, 21, 44, 27), fill=hair + (255,))
+    draw.rectangle((19, 28, 21, 33), fill=hair + (255,))
+    draw.rectangle((42, 28, 44, 33), fill=hair + (255,))
+    for x in (24, 36):
+        draw.rectangle((x, 32, x + 3, 35), fill=(255, 255, 255, 255))
+        draw.rectangle((x + (2 if x == 24 else 0), 32, x + (3 if x == 24 else 1), 35), fill=(52, 92, 160, 255))
+    draw.rectangle((30, 36, 33, 39), fill=(196, 142, 100, 255))
+    draw.rectangle((27, 42, 36, 43), fill=(150, 84, 70, 255))
+    glow(im, lambda d: d.rectangle((28, 1, 35, 18), fill=255), (255, 200, 60), 4, 0.9)
+    for grow, c in ((1, dark), (0, (255, 206, 62))):
+        draw.rectangle((29 - grow, 2 - grow, 34 + grow, 11 + grow), fill=c + (255,))
+        draw.rectangle((29 - grow, 14 - grow, 34 + grow, 17 + grow), fill=c + (255,))
+    draw.rectangle((29, 2, 30, 11), fill=(255, 238, 160, 255))
+    return im
+
+
+def dark():
+    im = ground((26, 22, 30), (4, 3, 6))
+    glow(im, lambda d: d.ellipse((8, 8, 56, 60), fill=255), (110, 12, 14), 8, 0.5)
+    draw = ImageDraw.Draw(im)
+    bone, low = (188, 170, 138), (128, 112, 90)
+    for y in range(9, 58):
+        half = 17 - max(0, (y - 40) // 4)
+        for x in range(32 - half, 32 + half):
+            c = low if (x * 7 + y * 13) % 11 == 0 or x < 32 - half + 3 else bone
+            dim = 1 - 0.5 * max(0, abs(x - 32) - 8) / 10
+            im.putpixel((x, y), tuple(int(v * dim) for v in c) + (255,))
+    for x in (20, 35):
+        draw.rectangle((x, 21, x + 9, 31), fill=(6, 3, 4, 255))
+        draw.rectangle((x + 2, 32, x + 3, 38), fill=(20, 8, 8, 255))
+        draw.rectangle((x + 6, 32, x + 6, 35), fill=(20, 8, 8, 255))
+        draw.rectangle((x + 3, 24, x + 6, 27), fill=(255, 255, 255, 255))
+    draw.rectangle((19, 41, 45, 53), fill=(10, 3, 4, 255))
+    draw.rectangle((23, 46, 41, 50), fill=(118, 10, 14, 255))
+    for i, x in enumerate(range(20, 44, 4)):
+        draw.polygon([(x, 41), (x + 3, 41), (x + 1, 46 + i % 2)], fill=(226, 214, 186, 255))
+        draw.polygon([(x + 2, 53), (x + 5, 53), (x + 3, 49 - i % 2)], fill=(206, 192, 162, 255))
+    return im
+
+
 save("loot_beams_glow/icon.png", loot_beams())
 save("rarity_tooltips/icon.png", tooltips())
 save("realistic_drops/icon.png", drops())
 save("bushy_leaves/icon.png", leaves())
 save("advancement_banners/icon.png", banners())
+save("lucky_blocks/icon.png", lucky())
+save("natural_disasters/icon.png", tornado())
+save("grappling_hooks/icon.png", hook())
+save("npcs_and_quests/icon.png", quests())
+save("something_in_the_dark/icon.png", dark())

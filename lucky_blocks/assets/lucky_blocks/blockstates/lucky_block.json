@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "lucky_blocks:block/lucky_block"
+    }
+  }
+}

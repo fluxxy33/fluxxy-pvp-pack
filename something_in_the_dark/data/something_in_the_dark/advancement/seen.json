@@ -1,0 +1,22 @@
+{
+  "parent": "something_in_the_dark:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.something_in_the_dark.seen.title"
+    },
+    "description": {
+      "translate": "advancements.something_in_the_dark.seen.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

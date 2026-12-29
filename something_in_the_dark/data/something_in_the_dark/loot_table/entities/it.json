@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "something_in_the_dark:black_heart"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "something_in_the_dark:entities/it"
+}

@@ -1,0 +1,14 @@
+id = "npcs_and_quests"
+name = "NPCs, Quests & Shops"
+version = "1.0.0"
+description = "Villages with people who talk, trade and give quests, and an editor to make your own."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/npcs_and_quests"
+api = "0.2"
+side = "server"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "5ac8977d355200cbd679eab2e82d474905a432b09448ebea25f8b83ca0d821480e40eb28dacbb3489a1a78e441778c97c978d5cc85b5c55766a0383481571b03"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

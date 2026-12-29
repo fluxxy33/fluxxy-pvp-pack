@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "something_in_the_dark:block/ward_candle"
+  }
+}

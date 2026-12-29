@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": [
+    "lucky_blocks:infernal_block"
+  ],
+  "step": "vegetal_decoration"
+}

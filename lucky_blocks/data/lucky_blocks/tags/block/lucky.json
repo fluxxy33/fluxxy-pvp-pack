@@ -1,0 +1,10 @@
+{
+  "values": [
+    "lucky_blocks:lucky_block",
+    "lucky_blocks:fortune_block",
+    "lucky_blocks:cursed_block",
+    "lucky_blocks:infernal_block",
+    "lucky_blocks:void_block",
+    "lucky_blocks:rainbow_block"
+  ]
+}

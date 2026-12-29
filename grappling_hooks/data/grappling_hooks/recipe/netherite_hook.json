@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:diamond",
+    "o": "minecraft:netherite_ingot",
+    "s": "minecraft:string",
+    "l": "minecraft:lead"
+  },
+  "pattern": [
+    "#o#",
+    " # ",
+    "sls"
+  ],
+  "result": {
+    "id": "minecraft:warped_fungus_on_a_stick",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "grappling_hooks": {
+          "hook": "netherite_hook"
+        }
+      },
+      "minecraft:item_name": {
+        "translate": "grappling_hooks.item.netherite_hook",
+        "fallback": "Netherite Grappling Hook"
+      },
+      "minecraft:item_model": "grappling_hooks:netherite_hook",
+      "minecraft:max_damage": 3200,
+      "minecraft:lore": [
+        {
+          "translate": "grappling_hooks.lore.netherite_hook",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "grappling_hooks.lore.keys",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

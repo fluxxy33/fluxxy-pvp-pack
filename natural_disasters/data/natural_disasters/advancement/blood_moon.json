@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone_block"
+    },
+    "title": {
+      "translate": "advancements.natural_disasters.blood_moon.title"
+    },
+    "description": {
+      "translate": "advancements.natural_disasters.blood_moon.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "natural_disasters:root"
+}

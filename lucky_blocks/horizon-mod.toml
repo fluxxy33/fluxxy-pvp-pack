@@ -1,0 +1,14 @@
+id = "lucky_blocks"
+name = "Lucky Blocks"
+version = "1.0.0"
+description = "Break one and see: 129 surprises, from diamond rain to a very angry Warden."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/lucky_blocks"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "3dda34e50499567f2f2ab8897f78d10917feb5eb9135e0ba20f09b98fc11bd3770839602cadffdb6f7bc7a7e73f94787c7a4de5123f955972b939d5a37997630"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

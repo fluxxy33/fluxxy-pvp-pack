@@ -1,0 +1,13 @@
+{
+  "template": "minecraft:stick",
+  "rarity": "rare",
+  "components": {
+    "minecraft:lore": [
+      {
+        "translate": "something_in_the_dark.lore.black_heart",
+        "color": "gray",
+        "italic": false
+      }
+    ]
+  }
+}

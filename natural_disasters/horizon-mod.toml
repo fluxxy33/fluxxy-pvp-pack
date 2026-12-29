@@ -1,0 +1,14 @@
+id = "natural_disasters"
+name = "Natural Disasters"
+version = "1.0.0"
+description = "Tornadoes, meteor showers, earthquakes, volcanoes, blood moons, superstorms and blizzards."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/natural_disasters"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "06550c5f65f64fa2cee98762b39af5003b0e248ad16da116019d2cfeb87d9ae39ac30e747f4fcc711f3cba9c17426db5e86fbc2b00a514966b36f9b6b239dfff"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

@@ -1,0 +1,136 @@
+{
+  "breath": {
+    "subtitle": "subtitles.something_in_the_dark.breath",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:breath_1"
+      },
+      {
+        "name": "something_in_the_dark:breath_2"
+      },
+      {
+        "name": "something_in_the_dark:breath_3"
+      }
+    ]
+  },
+  "whisper": {
+    "subtitle": "subtitles.something_in_the_dark.whisper",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:whisper_1"
+      },
+      {
+        "name": "something_in_the_dark:whisper_2"
+      },
+      {
+        "name": "something_in_the_dark:whisper_3"
+      },
+      {
+        "name": "something_in_the_dark:whisper_4"
+      }
+    ]
+  },
+  "step": {
+    "subtitle": "subtitles.something_in_the_dark.step",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:step_1"
+      },
+      {
+        "name": "something_in_the_dark:step_2"
+      },
+      {
+        "name": "something_in_the_dark:step_3"
+      },
+      {
+        "name": "something_in_the_dark:step_4"
+      },
+      {
+        "name": "something_in_the_dark:step_5"
+      }
+    ]
+  },
+  "knock": {
+    "subtitle": "subtitles.something_in_the_dark.knock",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:knock_1"
+      },
+      {
+        "name": "something_in_the_dark:knock_2"
+      }
+    ]
+  },
+  "heart": {
+    "subtitle": "subtitles.something_in_the_dark.heart",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:heart_1"
+      }
+    ]
+  },
+  "scream": {
+    "subtitle": "subtitles.something_in_the_dark.scream",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:scream_1"
+      },
+      {
+        "name": "something_in_the_dark:scream_2"
+      }
+    ]
+  },
+  "growl": {
+    "subtitle": "subtitles.something_in_the_dark.growl",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:growl_1"
+      },
+      {
+        "name": "something_in_the_dark:growl_2"
+      },
+      {
+        "name": "something_in_the_dark:growl_3"
+      }
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.something_in_the_dark.hurt",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:hurt_1"
+      },
+      {
+        "name": "something_in_the_dark:hurt_2"
+      },
+      {
+        "name": "something_in_the_dark:hurt_3"
+      }
+    ]
+  },
+  "death": {
+    "subtitle": "subtitles.something_in_the_dark.death",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:death_1"
+      }
+    ]
+  },
+  "snuff": {
+    "subtitle": "subtitles.something_in_the_dark.snuff",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:snuff_1"
+      }
+    ]
+  },
+  "chase": {
+    "subtitle": "subtitles.something_in_the_dark.chase",
+    "sounds": [
+      {
+        "name": "something_in_the_dark:chase_1",
+        "stream": true
+      }
+    ]
+  }
+}

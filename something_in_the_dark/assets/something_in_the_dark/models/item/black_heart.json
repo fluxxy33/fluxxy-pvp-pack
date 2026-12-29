@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "something_in_the_dark:item/black_heart"
+  }
+}

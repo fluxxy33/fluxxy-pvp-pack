@@ -1,0 +1,21 @@
+{
+  "grappling_hooks.item.iron_hook": "Iron Grappling Hook",
+  "grappling_hooks.lore.iron_hook": "Reaches 28 blocks",
+  "grappling_hooks.item.golden_hook": "Golden Grappling Hook",
+  "grappling_hooks.lore.golden_hook": "Reaches 32 blocks",
+  "grappling_hooks.item.diamond_hook": "Diamond Grappling Hook",
+  "grappling_hooks.lore.diamond_hook": "Reaches 48 blocks",
+  "grappling_hooks.item.netherite_hook": "Netherite Grappling Hook",
+  "grappling_hooks.lore.netherite_hook": "Reaches 72 blocks",
+  "grappling_hooks.lore.keys": "Right click to throw and to let go",
+  "grappling_hooks.hud.keys": "%1$s: reel in   %2$s: let out   %3$s: let go",
+  "grappling_hooks.setting.tug": "Tug when the hook bites",
+  "grappling_hooks.setting.tug.tooltip": "A pull towards the hook as it catches, to start the swing",
+  "grappling_hooks.setting.aim": "Show what is in reach",
+  "grappling_hooks.setting.aim.tooltip": "Marks around the crosshair turn blue when the hook would catch",
+  "grappling_hooks.setting.sound": "Sounds of your hook",
+  "grappling_hooks.setting.sound.tooltip": "The throw, the catch and the reel",
+  "gamerule.category.grappling_hooks.grappling_hooks": "Grappling Hooks",
+  "gamerule.grappling_hooks.falls_hurt_after_a_swing": "Falls hurt after a swing",
+  "gamerule.grappling_hooks.falls_hurt_after_a_swing.description": "Off: the first landing after letting go is safe"
+}

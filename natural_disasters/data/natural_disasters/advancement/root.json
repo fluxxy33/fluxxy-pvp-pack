@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.natural_disasters.root.title"
+    },
+    "description": {
+      "translate": "advancements.natural_disasters.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:block/deepslate_tiles"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

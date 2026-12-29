@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:amethyst_shard",
+    "c": "#minecraft:candles",
+    "g": "minecraft:glow_berries",
+    "i": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    " a ",
+    "gcg",
+    " i "
+  ],
+  "result": {
+    "id": "something_in_the_dark:ward_candle",
+    "count": 2
+  }
+}

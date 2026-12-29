@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:diamond",
+    "o": "minecraft:tripwire_hook",
+    "s": "minecraft:string",
+    "l": "minecraft:lead"
+  },
+  "pattern": [
+    "#o#",
+    " # ",
+    "sls"
+  ],
+  "result": {
+    "id": "minecraft:warped_fungus_on_a_stick",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "grappling_hooks": {
+          "hook": "diamond_hook"
+        }
+      },
+      "minecraft:item_name": {
+        "translate": "grappling_hooks.item.diamond_hook",
+        "fallback": "Diamond Grappling Hook"
+      },
+      "minecraft:item_model": "grappling_hooks:diamond_hook",
+      "minecraft:max_damage": 1600,
+      "minecraft:lore": [
+        {
+          "translate": "grappling_hooks.lore.diamond_hook",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "translate": "grappling_hooks.lore.keys",
+          "color": "gray",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

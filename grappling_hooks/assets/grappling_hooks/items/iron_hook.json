@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "grappling_hooks:item/iron_hook"
+  }
+}

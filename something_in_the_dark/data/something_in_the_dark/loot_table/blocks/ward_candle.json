@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "something_in_the_dark:ward_candle"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "something_in_the_dark:blocks/ward_candle"
+}

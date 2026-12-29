@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "h": "something_in_the_dark:black_heart",
+    "l": "minecraft:soul_lantern",
+    "d": "minecraft:diamond"
+  },
+  "pattern": [
+    " d ",
+    "dld",
+    " h "
+  ],
+  "result": {
+    "id": "something_in_the_dark:quiet_lantern",
+    "count": 1
+  }
+}
