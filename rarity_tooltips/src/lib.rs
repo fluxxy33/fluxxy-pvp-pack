@@ -1,8 +1,8 @@
 //! Rarity Tooltips & Item Borders: tooltips in a drawn frame of the item's colour, and slots that
 //! glow in it.
 //!
-//! It only draws. The colour is the item's rarity, the one a server wrote its name in, or that of
-//! a material worth keeping.
+//! It only draws. The colour is the item's rarity, raised by its enchantments, or that of a material
+//! worth keeping; a server's own colours are for who asks.
 mod rules;
 
 use mod_api::text::TextContent;
@@ -18,6 +18,9 @@ struct State {
     glow: bool,
     hotbar: bool,
     valuables: bool,
+    names: bool,
+    /// The tooltip on screen: its text's box and its colour.
+    shown: Option<([f32; 4], u32)>,
     /// The colour of the items seen so far, for a stack with nothing of its own: an inventory asks
     /// for each of its slots every frame.
     plain: HashMap<ItemKey, Option<u32>>,
@@ -30,6 +33,8 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
         glow: true,
         hotbar: true,
         valuables: true,
+        names: false,
+        shown: None,
         plain: HashMap::new(),
     })
 });
@@ -48,23 +53,63 @@ fn written(text: &Text) -> Option<u32> {
     .or_else(|| text.children.iter().find_map(written))
 }
 
-fn read(host: &dyn ClientHost, stack: &ItemStack, valuables: bool) -> Option<u32> {
+/// A component as the game saves it.
+struct Raw(&'static str);
+
+impl Component for Raw {
+    type Value = Tag;
+
+    fn id(&self) -> &str {
+        self.0
+    }
+    fn decode(&self, value: &Tag) -> Option<Tag> {
+        Some(value.clone())
+    }
+    fn encode(&self, value: Tag) -> Tag {
+        value
+    }
+}
+
+/// The levels of all the item's enchantments together, a book's too. Curses are none.
+fn enchantments(stack: &ItemStack) -> u32 {
+    ["minecraft:enchantments", "minecraft:stored_enchantments"]
+        .into_iter()
+        .filter_map(|id| stack.get(&Raw(id)))
+        .map(|tag| match tag {
+            Tag::Compound(levels) => levels
+                .iter()
+                .filter(|(id, _)| id.to_string().is_ok_and(|id| !id.contains("curse")))
+                .filter_map(|(_, level)| match level {
+                    Tag::Int(level) => u32::try_from(*level).ok(),
+                    _ => None,
+                })
+                .fold(0, u32::saturating_add),
+            _ => 0,
+        })
+        .fold(0, u32::saturating_add)
+}
+
+fn read(host: &dyn ClientHost, stack: &ItemStack, valuables: bool, names: bool) -> Option<u32> {
     let item = ItemResource::of(stack);
-    // A server's own items are paper or a sword to the game: the name it wrote tells their worth.
-    let named = ["minecraft:custom_name", "minecraft:item_name"]
-        .iter()
-        .filter_map(|id| ComponentId::new(id))
-        .any(|id| item.component(&id).is_some());
+    let named = names
+        && ["minecraft:custom_name", "minecraft:item_name"]
+            .iter()
+            .filter_map(|id| ComponentId::new(id))
+            .any(|id| item.component(&id).is_some());
     let written = named
         .then(|| host.hover_name_text(stack).ok())
         .flatten()
         .and_then(|name| written(&name))
         .filter(|color| *color != 0xFFFFFF);
-    let color = written.or_else(|| match item.rarity(host) {
-        ItemRarity::Uncommon => Some(rules::RARITY[0]),
-        ItemRarity::Rare => Some(rules::RARITY[1]),
-        ItemRarity::Epic => Some(rules::RARITY[2]),
-        _ => rules::valuable(&stack.item().id(host)).filter(|_| valuables),
+    let own = match item.rarity(host) {
+        ItemRarity::Uncommon => 1,
+        ItemRarity::Rare => 2,
+        ItemRarity::Epic => 3,
+        _ => 0,
+    };
+    let color = written.or_else(|| {
+        rules::grade(own, enchantments(stack))
+            .or_else(|| rules::valuable(&stack.item().id(host)).filter(|_| valuables))
     });
     color.map(rules::bright)
 }
@@ -72,11 +117,11 @@ fn read(host: &dyn ClientHost, stack: &ItemStack, valuables: bool) -> Option<u32
 /// The colour of `stack`, or none for an ordinary item.
 fn color(host: &dyn ClientHost, state: &mut State, stack: &ItemStack) -> Option<u32> {
     if stack.components().is_some() {
-        return read(host, stack, state.valuables);
+        return read(host, stack, state.valuables, state.names);
     }
-    let valuables = state.valuables;
+    let (valuables, names) = (state.valuables, state.names);
     let known = state.plain.entry(stack.item());
-    *known.or_insert_with(|| read(host, stack, valuables))
+    *known.or_insert_with(|| read(host, stack, valuables, names))
 }
 
 /// A slot's glow, which rises from its foot, and its border, brighter at the corners.
@@ -116,6 +161,8 @@ impl RarityTooltips {
             glow: slots & 2 != 0,
             hotbar: on("hotbar"),
             valuables: on("valuables"),
+            names: host.setting_bool("names").unwrap_or(false),
+            shown: None,
             plain: HashMap::new(),
         };
     }
@@ -132,6 +179,7 @@ impl Hooks for RarityTooltips {
             SettingSpec::choice("slots", label("slots"), slots, 3),
             SettingSpec::toggle("hotbar", label("hotbar"), true),
             SettingSpec::toggle("valuables", label("valuables"), true),
+            SettingSpec::toggle("names", label("names"), false),
         ] {
             let about = format!("{}.tooltip", setting.label);
             // A refused setting keeps its default.
@@ -167,11 +215,38 @@ impl Hooks for RarityTooltips {
         let Some(color) = color(host, &mut state, stack) else {
             return;
         };
-        if rules::framed(color) {
-            *event.texture = Identifier::parse(&format!("{ID}:{color:06x}")).ok();
-        } else {
-            event.border_top = rules::shade(color, 1.0);
-            event.border_bottom = rules::shade(color, 0.5);
+        event.background = 0xF4 << 24 | rules::shade(color, 0.13) & 0xFFFFFF;
+        event.border_top = rules::shade(color, 1.0);
+        event.border_bottom = rules::shade(color, 0.5);
+        if let Some((_, shown)) = &mut state.shown {
+            *shown = color;
+        }
+    }
+
+    /// Asked before the box's look: here is where it goes, whatever its size.
+    fn render_tooltip_transform(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut RenderTooltipTransformEvent<'_>,
+    ) {
+        let size = |v: i32| v as f32 * event.scale;
+        let at = [
+            event.x as f32 + event.offset[0],
+            event.y as f32 + event.offset[1],
+            size(event.width),
+            size(event.height),
+        ];
+        lock().shown = Some((at, 0));
+    }
+
+    /// The tooltip is drawn: its corners go on top.
+    fn screen_render_post(&self, _: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        if let Some((at, color)) = lock().shown.take()
+            && color != 0
+        {
+            for (rect, color) in rules::corners(at, color) {
+                event.draw.fill(rect, color);
+            }
         }
     }
 

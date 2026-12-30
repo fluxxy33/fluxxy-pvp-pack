@@ -10,5 +10,7 @@
   "rarity_tooltips.setting.hotbar": "Aussi sur la barre d'action",
   "rarity_tooltips.setting.hotbar.tooltip": "La barre d'action et les autres icônes d'objets hors des emplacements d'un conteneur",
   "rarity_tooltips.setting.valuables": "Matériaux précieux",
-  "rarity_tooltips.setting.valuables.tooltip": "Diamant, netherite, émeraude, etc. ont leur propre couleur, même si le jeu les dit communs"
+  "rarity_tooltips.setting.valuables.tooltip": "Diamant, netherite, émeraude, etc. ont leur propre couleur, même si le jeu les dit communs",
+  "rarity_tooltips.setting.names": "Couleurs des noms des serveurs",
+  "rarity_tooltips.setting.names.tooltip": "Les objets prennent la couleur du nom donné par le serveur. Désactivé : un objet a toujours la même couleur, quel que soit son nom"
 }

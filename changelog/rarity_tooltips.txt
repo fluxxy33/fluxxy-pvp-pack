@@ -1,1 +1,1 @@
-First version.
+The frame always fits its text, however long. An item keeps its colour whatever a server calls it, and enchantments raise it, up to gold. A new setting brings back the colours of server names.

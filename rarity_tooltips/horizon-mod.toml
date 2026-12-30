@@ -1,6 +1,6 @@
 id = "rarity_tooltips"
 name = "Rarity Tooltips & Item Borders"
-version = "1.0.0"
+version = "1.0.1"
 description = "Tooltips framed in the colour of the item, and slots that glow by rarity. Works on every server."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,6 +10,6 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "78d424196444ce0c11b29c86e5d77e52f006fda686ff0ab04ab9bcba517c9efdc29f757f3664dff3fcdf3213ecd6db221f06ecea70593cb0382d889fb44c1cea"
+sha512 = "736313c289340f0c0af29f9bffdc33f1926bf377f4c2ded24603581e416b96487715a90948fc908dda5b206a6c31f432bb5448152072f26f6ec3b20f7c2f286d"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
 

@@ -10,5 +10,7 @@
   "rarity_tooltips.setting.hotbar": "On the hotbar too",
   "rarity_tooltips.setting.hotbar.tooltip": "The hotbar and other item icons outside a container's slots",
   "rarity_tooltips.setting.valuables": "Valuable materials",
-  "rarity_tooltips.setting.valuables.tooltip": "Diamond, netherite, emerald and the like have a colour of their own, though the game calls them common"
+  "rarity_tooltips.setting.valuables.tooltip": "Diamond, netherite, emerald and the like have a colour of their own, though the game calls them common",
+  "rarity_tooltips.setting.names": "Colours of server names",
+  "rarity_tooltips.setting.names.tooltip": "Items take the colour a server wrote their name in. Off: an item always has the same colour, whatever it is called"
 }

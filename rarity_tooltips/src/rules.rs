@@ -3,15 +3,55 @@
 /// The game's own rarity colours: uncommon, rare and epic.
 pub const RARITY: [u32; 3] = [0xFFFF55, 0x55FFFF, 0xFF55FF];
 
-/// The colours there is a drawn frame for, by `tools/draw_frames.py`: any other gets the plain
-/// coloured border.
-fn frames() -> impl Iterator<Item = u32> {
-    let listed = NAMED.iter().chain(&VALUABLE).map(|(_, color)| *color);
-    listed.chain(RARITY).map(bright)
+/// The best enchanted: gold.
+const LEGENDARY: u32 = 0xFFAA00;
+/// From how many levels in all an enchanted item is epic, and legendary.
+const STRONG: u32 = 10;
+const SUPERB: u32 = 16;
+
+/// The colour of an item of rarity `own` (0 common to 3 epic) with that many levels of
+/// enchantments: the same item with the same enchantments has the same one everywhere.
+pub fn grade(own: usize, levels: u32) -> Option<u32> {
+    match levels {
+        SUPERB.. => Some(LEGENDARY),
+        STRONG.. => Some(RARITY[2]),
+        _ => RARITY.get(own.checked_sub(1)?).copied(),
+    }
 }
 
-pub fn framed(color: u32) -> bool {
-    frames().any(|drawn| drawn == color)
+/// The ornaments of a tooltip whose text is at `[x, y, w, h]`: rectangles and their colours. They
+/// are outside of the text, however small it is.
+pub fn corners([x, y, w, h]: [f32; 4], color: u32) -> Vec<([f32; 4], u32)> {
+    let ink = shade(color, 0.15);
+    let (body, light) = (shade(color, 1.0), 0xFF << 24 | lighter(color));
+    // From the corner of the box, 4 out of the text, outwards along each side.
+    let arm = 9.0_f32.min(w / 2.0 + 4.0).min(h / 2.0 + 4.0);
+    let marks = [
+        ([-2.0, -2.0, arm + 1.0, 3.0], ink),
+        ([-2.0, -2.0, 3.0, arm + 1.0], ink),
+        ([-1.0, -1.0, arm - 1.0, 1.0], body),
+        ([-1.0, -1.0, 1.0, arm - 1.0], body),
+        ([-1.0, -1.0, 4.0, 1.0], light),
+        ([-1.0, -1.0, 1.0, 4.0], light),
+        ([0.0, 0.0, 2.0, 1.0], light),
+        ([0.0, 0.0, 1.0, 2.0], light),
+        ([-1.0, -1.0, 1.0, 1.0], 0xFFFF_FFFF),
+    ];
+    let [left, top, right, bottom] = [x - 4.0, y - 4.0, x + w + 4.0, y + h + 4.0];
+    let mut all = Vec::with_capacity(marks.len() * 4);
+    for ([dx, dy, width, height], color) in marks {
+        for at_x in [left + dx, right - dx - width] {
+            for at_y in [top + dy, bottom - dy - height] {
+                all.push(([at_x, at_y, width, height], color));
+            }
+        }
+    }
+    all
+}
+
+/// Halfway to white.
+fn lighter(color: u32) -> u32 {
+    (color >> 1 & 0x7F7F7F) + 0x7F7F7F
 }
 
 /// `color` with its light times `by`, opaque.
@@ -122,25 +162,27 @@ mod tests {
         assert_eq!(text_color("#1234567"), None);
     }
 
-    /// The game leaves its missing texture where a frame isn't there.
     #[test]
-    fn every_framed_colour_has_its_pictures() {
-        let folder = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/assets/rarity_tooltips/textures/gui/sprites/tooltip"
-        );
-        for color in frames() {
-            for part in [
-                "background.png",
-                "background.png.mcmeta",
-                "frame.png",
-                "frame.png.mcmeta",
-            ] {
-                let file = format!("{folder}/{color:06x}_{part}");
-                assert!(std::path::Path::new(&file).is_file(), "{file}");
+    fn enchantments_raise_a_rarity_and_never_lower_it() {
+        assert_eq!(grade(0, 0), None);
+        assert_eq!(grade(2, 5), Some(0x55FFFF));
+        assert_eq!(grade(2, 10), Some(0xFF55FF));
+        assert_eq!(grade(3, 9), Some(0xFF55FF));
+        assert_eq!(grade(2, 17), Some(0xFFAA00));
+    }
+
+    #[test]
+    fn ornaments_go_round_the_text_and_never_over_it() {
+        for [w, h] in [[128.0, 42.0], [6.0, 8.0], [300.0, 200.0]] {
+            let all = corners([50.0, 60.0, w, h], 0x55FFFF);
+            for ([x, y, wide, high], _) in &all {
+                assert!(*wide > 0.0 && *high > 0.0);
+                let clear =
+                    x + wide <= 50.0 || y + high <= 60.0 || *x >= 50.0 + w || *y >= 60.0 + h;
+                assert!(clear, "{x} {y} {wide} {high} in {w} {h}");
+                assert!(*x >= 44.0 && x + wide <= 56.0 + w);
             }
         }
-        assert!(!framed(0x123456));
     }
 
     #[test]
