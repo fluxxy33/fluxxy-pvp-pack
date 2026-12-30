@@ -59,7 +59,7 @@ impl Hooks for LetterDrop {
         let _ = r.game_rule_bool(PLAYING, category, false);
         let _ = r.game_rule_int(BETWEEN, category, 60, 5, 3600);
         let _ = r.game_rule_int(TO_FIND, category, 15, 3, 300);
-        let _ = r.game_rule_int(RADIUS, category, 8, 3, 16);
+        let _ = r.game_rule_int(RADIUS, category, 12, 3, 16);
         let _ = r.game_rule_bool(ANY_WORD, category, false);
         let _ = r.game_rule_bool(DIE, category, true);
     }

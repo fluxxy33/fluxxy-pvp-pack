@@ -3,10 +3,6 @@ use std::collections::BTreeSet;
 
 /// Words that are no name of their own: "Block of Gold" is no O.
 const LITTLE: [&str; 6] = ["of", "and", "the", "with", "on", "a"];
-/// How far under a player's feet matching blocks still hold.
-pub const DECK: i32 = 4;
-/// Around who loses, everything goes: nothing to land on.
-pub const SHAFT: i32 = 2;
 
 /// The letter a word starts with: a capital, without its accent.
 fn first(word: &str) -> Option<char> {
@@ -77,35 +73,13 @@ pub fn draw(players: &[Around], recent: &[char], roll: f64) -> Option<char> {
     from.get(at.min(from.len().checked_sub(1)?)).copied()
 }
 
-/// Where a player is when the time is up.
-#[derive(Clone, Copy, Debug)]
-pub struct Stand {
-    pub feet: [i32; 3],
-    pub safe: bool,
-}
-
-/// What becomes of one column of blocks.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Column {
-    /// Matching blocks hold from here up. None: nothing holds.
-    pub deck: Option<i32>,
-    /// Nothing is touched from here up: the sky, and roofs far above.
-    pub top: i32,
-}
-
-/// The column `at` of the hole, or none if it stays.
-pub fn column(at: [i32; 2], players: &[Stand], radius: i32) -> Option<Column> {
-    let far = |p: &Stand| (at[0] - p.feet[0]).pow(2) + (at[1] - p.feet[2]).pow(2);
-    let near = || players.iter().filter(|p| far(p) <= radius * radius);
-    let top = near().map(|p| p.feet[1]).max()? + 20;
-    let shaft = near().any(|p| {
-        !p.safe && (at[0] - p.feet[0]).abs() <= SHAFT && (at[1] - p.feet[2]).abs() <= SHAFT
-    });
-    let deck = near().map(|p| p.feet[1] - DECK).min();
-    Some(Column {
-        deck: deck.filter(|_| !shaft),
-        top,
-    })
+/// How high the column `at` goes, if the ground goes there: where any of the players, by their
+/// `feet`, is within `radius`. The sky and roofs far above stay.
+pub fn top(at: [i32; 2], feet: &[[i32; 3]], radius: i32) -> Option<i32> {
+    feet.iter()
+        .filter(|[x, _, z]| (at[0] - x).pow(2) + (at[1] - z).pow(2) <= radius * radius)
+        .map(|[_, y, _]| y + 20)
+        .max()
 }
 
 /// A block's place in its chunk and which of the palette's it is, in one number.
@@ -174,20 +148,10 @@ mod tests {
     }
 
     #[test]
-    fn matching_blocks_hold_near_the_feet_but_not_around_who_loses() {
-        let safe = Stand {
-            feet: [0, 70, 0],
-            safe: true,
-        };
-        let lost = Stand {
-            feet: [6, 72, 0],
-            safe: false,
-        };
-        let hole = |at| column(at, &[safe, lost], 8);
-        assert_eq!(hole([-8, 0]).unwrap().deck, Some(66));
-        assert_eq!(hole([4, 2]).unwrap().deck, None);
-        assert_eq!(hole([3, 0]).unwrap().deck, Some(66));
-        assert_eq!(hole([3, 0]).unwrap().top, 92);
+    fn the_ground_goes_around_each_player() {
+        let hole = |at| top(at, &[[0, 70, 0], [6, 72, 0]], 8);
+        assert_eq!(hole([-8, 0]), Some(90));
+        assert_eq!(hole([3, 0]), Some(92));
         assert_eq!(hole([-8, 1]), None);
     }
 

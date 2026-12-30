@@ -1,5 +1,5 @@
 //! A game in each dimension that has players: the draw, the search, the fall and the ground's return.
-use crate::rules::{self, Around, Column, Stand};
+use crate::rules::{self, Around};
 use crate::{ANY_WORD, BETWEEN, DIE, ID, PLAYING, RADIUS, TO_FIND, tr};
 use mod_api::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
@@ -11,6 +11,8 @@ const CHANGES: usize = 3000;
 const LOOKS: usize = 200;
 /// Chunks read in a tick before the fall.
 const READS: usize = 6;
+/// How far under a jumping player the ground still counts.
+const JUMP: i32 = 4;
 /// Blocks around a player where a letter must have a block.
 const NEAR: i32 = 20;
 /// Columns of all the holes together: with many players, each has a smaller one.
@@ -51,8 +53,8 @@ struct Name {
 /// Names by block state, none for air.
 type Names = HashMap<BlockState, Option<Name>>;
 
-/// Columns of a hole that are in a chunk.
-type Part = ([i32; 2], Vec<([i32; 2], Column)>);
+/// Columns of a hole that are in a chunk, and how high each goes.
+type Part = ([i32; 2], Vec<([i32; 2], i32)>);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
@@ -70,8 +72,6 @@ enum Phase {
 struct Player {
     player: PlayerRef,
     at: [f64; 3],
-    stand: Stand,
-    out: bool,
 }
 
 struct Game {
@@ -100,8 +100,6 @@ struct Game {
 struct Games {
     names: Names,
     games: BTreeMap<String, Game>,
-    /// Letters survived in a row.
-    streaks: HashMap<u128, i32>,
     /// Chunks that came in and may have an open hole.
     loaded: Vec<(String, [i32; 2])>,
     hurry: bool,
@@ -178,7 +176,7 @@ fn touched(
         found
     };
     let mut all = layer(at[1] + 0.01);
-    for down in 0..=rules::DECK {
+    for down in 0..=JUMP {
         let below = layer(at[1] - 0.01 - f64::from(down));
         if !below.is_empty() {
             // What is underfoot first: that is the block the player reads.
@@ -384,7 +382,7 @@ impl Game {
                 Phase::Search(left - 1)
             }
             Phase::Search(_) => {
-                self.judge(host, level, games, any);
+                self.aim(host, level);
                 Phase::Read
             }
             Phase::Read => {
@@ -401,6 +399,7 @@ impl Game {
             }
             Phase::Fall => {
                 self.keep(host, level);
+                self.catch(host);
                 if self.dig(host, level) {
                     Phase::Open(OPEN)
                 } else {
@@ -409,13 +408,10 @@ impl Game {
             }
             Phase::Open(left) => {
                 self.keep(host, level);
-                let die = on(host, DIE);
-                let deep = f64::from(self.floor - 8);
-                self.punish(host, die, |at| at[1] < deep);
+                self.catch(host);
                 if left > 0 {
                     Phase::Open(left - 1)
                 } else {
-                    self.punish(host, die, |_| true);
                     Phase::Back
                 }
             }
@@ -586,63 +582,26 @@ impl Game {
         (right.is_some(), called.map(|name| name.text.clone()))
     }
 
-    /// The time is up: who is safe, who isn't, and where the ground goes.
-    fn judge(&mut self, host: &mut dyn ServerHost, level: LevelRef, games: &mut Games, any: bool) {
-        self.players.clear();
-        for (player, at) in playing(&*host, level) {
-            let (safe, called) = self.standing(&*host, level, &mut games.names, any, at);
-            let streak = games.streaks.entry(player.uuid()).or_default();
-            *streak = if safe { *streak + 1 } else { 0 };
-            let (title, about, song) = if safe {
-                let about = tr("safe.sub", vec![Text::literal(streak.to_string())], "white");
-                (
-                    tr("safe", vec![], "green"),
-                    about,
-                    "minecraft:entity.player.levelup",
-                )
-            } else {
-                let about = match called {
-                    Some(name) => {
-                        let args =
-                            vec![Text::literal(name), Text::literal(self.letter.to_string())];
-                        tr("lost.sub", args, "white")
-                    }
-                    None => tr("nothing", vec![], "white"),
-                };
-                (
-                    tr("lost", vec![], "red"),
-                    about,
-                    "minecraft:entity.villager.no",
-                )
-            };
-            player.title_times(host, 0, 30, 10);
-            let _ = player.subtitle(host, about);
-            let _ = player.title(host, title);
-            sound(host, player, song, 1.0, 1.0);
-            self.players.push(Player {
-                player,
-                at,
-                stand: Stand {
-                    feet: block(at),
-                    safe,
-                },
-                out: false,
-            });
-        }
-        let stands: Vec<Stand> = self.players.iter().map(|p| p.stand).collect();
-        let fair = (COLUMNS / 3.2 / stands.len().max(1) as f64).sqrt() as i32;
-        let radius = number(host, RADIUS, 8).clamp(3, 16).min(fair.max(3));
-        let mut plan: BTreeMap<[i32; 2], Vec<([i32; 2], Column)>> = BTreeMap::new();
-        for [x, _, z] in stands.iter().map(|stand| stand.feet) {
+    /// The time is up: where the ground goes.
+    fn aim(&mut self, host: &mut dyn ServerHost, level: LevelRef) {
+        self.players = playing(&*host, level)
+            .into_iter()
+            .map(|(player, at)| Player { player, at })
+            .collect();
+        let feet: Vec<[i32; 3]> = self.players.iter().map(|p| block(p.at)).collect();
+        let fair = (COLUMNS / 3.2 / feet.len().max(1) as f64).sqrt() as i32;
+        let radius = number(host, RADIUS, 12).clamp(3, 16).min(fair.max(3));
+        let mut plan: BTreeMap<[i32; 2], Vec<([i32; 2], i32)>> = BTreeMap::new();
+        for &[x, _, z] in &feet {
             for x in x - radius..=x + radius {
                 for z in z - radius..=z + radius {
                     if !self.columns.contains(&[x, z])
-                        && let Some(column) = rules::column([x, z], &stands, radius)
+                        && let Some(top) = rules::top([x, z], &feet, radius)
                     {
                         self.columns.insert([x, z]);
                         plan.entry([x >> 4, z >> 4])
                             .or_default()
-                            .push(([x, z], column));
+                            .push(([x, z], top));
                     }
                 }
             }
@@ -684,8 +643,8 @@ impl Game {
                     (state, right, number)
                 }));
             }
-            for &([x, z], column) in &columns {
-                for y in section.y * 16..(section.y * 16 + 16).min(column.top) {
+            for &([x, z], top) in &columns {
+                for y in section.y * 16..(section.y * 16 + 16).min(top) {
                     let at = (y & 15) << 8 | (z & 15) << 4 | x & 15;
                     let state = section
                         .blocks
@@ -694,7 +653,6 @@ impl Game {
                     let Some(Some((state, right, number))) = states.get(state) else {
                         continue;
                     };
-                    let holds = *right && column.deck.is_some_and(|deck| y >= deck);
                     let hangs = || {
                         hung.iter().any(|[min, max]| {
                             [x, y, z]
@@ -703,7 +661,7 @@ impl Game {
                                 .all(|(v, (a, b))| (a..=b).contains(&v))
                         })
                     };
-                    if holds || hangs() {
+                    if *right || hangs() {
                         continue;
                     }
                     let Some(cell) = rules::pack(x, y, z, self.floor, *number) else {
@@ -831,28 +789,29 @@ impl Game {
         }
         for (entity, at) in &self.held {
             if entity.is_alive(&*host) == Some(true) {
-                entity.teleport_to(host, *at, None);
-                entity.set_velocity(host, [0.0; 3]);
-                entity.reset_fall_distance(host);
+                lift(host, *entity, *at);
             }
         }
     }
 
-    /// Those in the hole who chose the wrong block, or fell off the right one, are out.
-    fn punish(&mut self, host: &mut dyn ServerHost, die: bool, when: impl Fn([f64; 3]) -> bool) {
-        for p in self.players.iter_mut().filter(|p| !p.out) {
+    /// Who fell out of the world dies, or starts the fall again from the top.
+    fn catch(&self, host: &mut dyn ServerHost) {
+        let die = on(host, DIE);
+        let deep = f64::from(self.floor - 8);
+        for p in &self.players {
             let entity = p.player.entity();
-            let Some(at) = entity.position(&*host) else {
-                continue;
-            };
-            let [x, _, z] = block(at);
-            let fell = !p.stand.safe || at[1] < p.at[1] - 4.0;
-            if !fell || !when(at) || !self.columns.contains(&[x, z]) {
+            if !die {
+                // Nor does landing on a block far below hurt.
+                entity.reset_fall_distance(host);
+            }
+            let below = entity.position(&*host).is_some_and(|at| at[1] < deep);
+            if !below || entity.is_alive(&*host) != Some(true) {
                 continue;
             }
-            p.out = true;
             if die {
                 entity.hurt(host, "minecraft:out_of_world", 10_000.0, None, None);
+            } else {
+                lift(host, entity, p.at);
             }
         }
     }
@@ -869,9 +828,7 @@ impl Game {
             };
             let [x, _, z] = block(at);
             if self.columns.contains(&[x, z]) && at[1] < p.at[1] - 0.5 {
-                entity.teleport_to(host, p.at, None);
-                entity.set_velocity(host, [0.0; 3]);
-                entity.reset_fall_distance(host);
+                lift(host, entity, p.at);
             }
         }
     }
@@ -991,6 +948,13 @@ fn hung(host: &dyn ServerHost, level: LevelRef, chunk: [i32; 2], floor: i32) -> 
         .filter_map(|entity| entity.bounding_box(host))
         .map(|[min, max]| [min.map(|v| v - 0.6), max.map(|v| v + 0.6)].map(block))
         .collect()
+}
+
+/// Puts an entity at `at`, at rest.
+fn lift(host: &mut dyn ServerHost, entity: EntityRef, at: [f64; 3]) {
+    entity.teleport_to(host, at, None);
+    entity.set_velocity(host, [0.0; 3]);
+    entity.reset_fall_distance(host);
 }
 
 fn colored(words: String, color: &str) -> Text {
