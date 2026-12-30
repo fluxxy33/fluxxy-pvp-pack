@@ -1,0 +1,20 @@
+{
+  "parkour_moves.key.dash": "Dash",
+  "parkour_moves.setting.tilt": "Tilt the camera",
+  "parkour_moves.setting.tilt.tooltip": "The view leans as you run along a wall or slide",
+  "parkour_moves.setting.sound": "Sounds of your moves",
+  "parkour_moves.setting.sound.tooltip": "Off: you no longer hear your own moves",
+  "gamerule.category.parkour_moves.parkour": "Parkour",
+  "gamerule.parkour_moves.extra_jumps": "Extra jumps in the air",
+  "gamerule.parkour_moves.extra_jumps.description": "0 turns the double jump off",
+  "gamerule.parkour_moves.wall_moves": "Wall runs and wall jumps",
+  "gamerule.parkour_moves.wall_moves.description": "And clinging to a wall by sneaking",
+  "gamerule.parkour_moves.ledge_climbing": "Climbing ledges",
+  "gamerule.parkour_moves.ledge_climbing.description": "Hold jump and forward at a wall",
+  "gamerule.parkour_moves.sliding": "Sliding",
+  "gamerule.parkour_moves.sliding.description": "Sneak while sprinting",
+  "gamerule.parkour_moves.dashing": "Dashing",
+  "gamerule.parkour_moves.dashing.description": "With its key, R at first",
+  "gamerule.parkour_moves.rolling": "Rolling out of falls",
+  "gamerule.parkour_moves.rolling.description": "Sneak right before the ground: half the fall is spared"
+}

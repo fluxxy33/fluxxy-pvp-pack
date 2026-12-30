@@ -1,0 +1,14 @@
+id = "motion_blur"
+name = "Motion Blur"
+version = "1.0.0"
+description = "Smooth cinematic motion blur that looks the same at any frame rate. Sharp hand, sharp HUD, works with shaders."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/motion_blur"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "773dc33562e52e9f0b033b90c6a4f163077caf8cb2eb60608f0518910ffcbc663406d6eb12c14e326377e5e0e9703bf2b28c22aec5ed8658d51e81b6116a82f9"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

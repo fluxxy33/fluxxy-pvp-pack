@@ -1,0 +1,20 @@
+{
+  "parkour_moves.key.dash": "Dash",
+  "parkour_moves.setting.tilt": "Incliner la caméra",
+  "parkour_moves.setting.tilt.tooltip": "La vue penche quand tu cours sur un mur ou que tu glisses",
+  "parkour_moves.setting.sound": "Sons de tes mouvements",
+  "parkour_moves.setting.sound.tooltip": "Coupé : tu n'entends plus tes propres mouvements",
+  "gamerule.category.parkour_moves.parkour": "Parkour",
+  "gamerule.parkour_moves.extra_jumps": "Sauts en plus en l'air",
+  "gamerule.parkour_moves.extra_jumps.description": "0 coupe le double saut",
+  "gamerule.parkour_moves.wall_moves": "Courir et sauter sur les murs",
+  "gamerule.parkour_moves.wall_moves.description": "Et s'accrocher à un mur en s'accroupissant",
+  "gamerule.parkour_moves.ledge_climbing": "Grimper aux rebords",
+  "gamerule.parkour_moves.ledge_climbing.description": "Garde saut et avancer face à un mur",
+  "gamerule.parkour_moves.sliding": "Glisser",
+  "gamerule.parkour_moves.sliding.description": "Accroupis-toi en sprintant",
+  "gamerule.parkour_moves.dashing": "Dash",
+  "gamerule.parkour_moves.dashing.description": "Avec sa touche, R au départ",
+  "gamerule.parkour_moves.rolling": "Roulade à la réception",
+  "gamerule.parkour_moves.rolling.description": "Accroupis-toi juste avant le sol : la moitié de la chute est épargnée"
+}

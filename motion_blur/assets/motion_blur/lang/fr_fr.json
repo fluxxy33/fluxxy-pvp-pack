@@ -1,0 +1,11 @@
+{
+  "motion_blur.setting.enabled": "Flou de mouvement",
+  "motion_blur.setting.enabled.tooltip": "Active ou coupe tout. Une touche existe aussi dans Options > Contrôles",
+  "motion_blur.setting.camera": "Flou de caméra (%)",
+  "motion_blur.setting.camera.tooltip": "Floute l'image quand tu tournes la vue, autant à 60 FPS qu'à 500. Rien n'est flou quand la vue ne bouge pas",
+  "motion_blur.setting.trail": "Traînées (%)",
+  "motion_blur.setting.trail.tooltip": "Le flou de mouvement classique : une traînée qui s'efface derrière tout ce qui bouge, joueurs et objets compris",
+  "motion_blur.setting.sharp_hand": "Garder la main nette",
+  "motion_blur.setting.sharp_hand.tooltip": "Le flou de caméra laisse ta main et ce qu'elle tient tranquilles",
+  "motion_blur.key.toggle": "Activer ou couper le flou de mouvement"
+}
