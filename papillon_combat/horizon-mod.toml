@@ -1,6 +1,6 @@
 id = "papillon_combat"
 name = "Papillon Combat Animations"
-version = "1.1.5"
+version = "1.1.6"
 description = "Charged swings hit everyone in their arc, in three-step combos with their own animations."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "925908bd00e0f10f813aef5fb15dc2381a8e3312dfd12eaea05bffd702be64294f9b201408cea71938b90fd7cafb1f7049dbc74536c4fd79751a24cf5f8194a8"
+sha512 = "5862c8971fa1c457cabf13e6f03db3b15f03228493cc7d2912c93941a09f6b43d4ab8526dcd503e60966c7f6cb8cad79e506b328305bc7e491ee79441082f349"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
