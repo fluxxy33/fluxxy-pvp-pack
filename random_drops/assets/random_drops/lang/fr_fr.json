@@ -1,0 +1,13 @@
+{
+  "random_drops.drops": "%s donne %s",
+  "random_drops.found": "Butins trouvés : %s",
+  "random_drops.shuffled": "Tous les butins ont changé !",
+  "gamerule.category.random_drops.drops": "Butins aléatoires",
+  "gamerule.random_drops.blocks": "Les blocs donnent des objets au hasard",
+  "gamerule.random_drops.mobs": "Les créatures donnent des objets au hasard",
+  "gamerule.random_drops.changes_every_time": "Le butin change à chaque fois",
+  "gamerule.random_drops.changes_every_time.description": "Désactivé : un type de bloc donne toujours le même objet dans ce monde",
+  "gamerule.random_drops.most_items": "Nombre maximal d'objets par butin",
+  "gamerule.random_drops.shuffle": "Numéro de mélange",
+  "gamerule.random_drops.shuffle.description": "Un autre numéro change le butin de chaque bloc et créature"
+}

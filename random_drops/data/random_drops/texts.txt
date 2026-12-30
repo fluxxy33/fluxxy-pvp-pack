@@ -1,0 +1,3 @@
+drops = %s drops %s
+found = Drops found: %s
+shuffled = Every drop has changed!

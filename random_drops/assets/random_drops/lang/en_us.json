@@ -1,0 +1,13 @@
+{
+  "random_drops.drops": "%s drops %s",
+  "random_drops.found": "Drops found: %s",
+  "random_drops.shuffled": "Every drop has changed!",
+  "gamerule.category.random_drops.drops": "Random Drops",
+  "gamerule.random_drops.blocks": "Blocks drop random items",
+  "gamerule.random_drops.mobs": "Mobs drop random items",
+  "gamerule.random_drops.changes_every_time": "Drops change every time",
+  "gamerule.random_drops.changes_every_time.description": "Off: a kind of block always drops the same item in this world",
+  "gamerule.random_drops.most_items": "Most items a drop gives",
+  "gamerule.random_drops.shuffle": "Shuffle number",
+  "gamerule.random_drops.shuffle.description": "Another number gives every block and mob another drop"
+}

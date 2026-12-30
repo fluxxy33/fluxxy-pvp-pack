@@ -1,0 +1,14 @@
+id = "random_drops"
+name = "Random Drops"
+version = "1.0.0"
+description = "Every block and every mob drops a random item. Dirt can drop diamonds."
+authors = ["fluxxy33"]
+license = "MIT"
+homepage = "https://github.com/fluxxy33/fluxxy-pvp-pack/tree/papillon/random_drops"
+api = "0.2"
+side = "server"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "7d5f9fa195f502f899a4261444949686b6de04ca21735422c4c4f467714c0474a3a73589694f8fc09ca1db8745a138660504000bac974c6a1212457597593f22"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
