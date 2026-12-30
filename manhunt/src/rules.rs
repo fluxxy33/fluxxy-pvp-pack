@@ -67,7 +67,8 @@ impl Game {
         self.runners.contains_key(&player)
     }
 
-    /// One tick; `survive` is how long the runners must last, 0 for no end.
+    /// One tick; `survive` is how long the runners must last, 0 for no end. A hunt that is over keeps
+    /// its time, to be told.
     pub fn tick(&mut self, survive: u32) -> Option<Event> {
         match &mut self.phase {
             Phase::Idle => None,
@@ -81,14 +82,9 @@ impl Game {
             }
             Phase::Hunt(ticks) => {
                 *ticks = ticks.saturating_add(1);
-                (survive > 0 && *ticks >= survive).then(|| self.over(Winner::Runners))
+                (survive > 0 && *ticks >= survive).then_some(Event::Over(Winner::Runners))
             }
         }
-    }
-
-    pub fn over(&mut self, winner: Winner) -> Event {
-        self.phase = Phase::Idle;
-        Event::Over(winner)
     }
 
     /// A player died: a runner out of lives joins the hunters.
@@ -257,8 +253,7 @@ mod tests {
         game.phase = Phase::Hunt(98);
         assert_eq!(game.tick(100), None);
         assert_eq!(game.tick(100), Some(Event::Over(Winner::Runners)));
-        assert!(!game.is_on());
-        assert_eq!(game.tick(100), None);
+        assert_eq!(game.phase, Phase::Hunt(100));
     }
 
     #[test]
