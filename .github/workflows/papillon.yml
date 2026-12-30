@@ -73,6 +73,21 @@ jobs:
           - id: letter_drop
             name: "Stand on the Letter"
             once: true
+          - id: motion_blur
+            name: "Motion Blur"
+            once: true
+          - id: parkour_moves
+            name: "Parkour: Double Jump, Wall Run & Slide"
+            once: true
+          - id: become_mobs
+            name: "Morph: Become Any Mob"
+            once: true
+          - id: random_drops
+            name: "Random Drops"
+            once: true
+          - id: manhunt
+            name: "Manhunt"
+            once: true
     env:
       ID: ${{ matrix.id }}
       GH_TOKEN: ${{ github.token }}
