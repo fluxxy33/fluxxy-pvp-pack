@@ -70,6 +70,9 @@ jobs:
           - id: something_in_the_dark
             name: "Something in the Dark: Cave Horror"
             once: true
+          - id: letter_drop
+            name: "Letter Drop: Stand on the Letter"
+            once: true
     env:
       ID: ${{ matrix.id }}
       GH_TOKEN: ${{ github.token }}

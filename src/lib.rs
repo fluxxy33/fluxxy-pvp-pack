@@ -290,8 +290,8 @@ pub fn estimated_health(food: i32, saturation: f32, exhaustion: f32, values: Foo
     health
 }
 
-/// The tooltip line's gold.
-const TOOLTIP_INK: u32 = 0xFFAA_00FF;
+/// The tooltip line's gold, `0xAABBGGRR` as tooltips take it.
+const TOOLTIP_INK: u32 = 0xFF00_AAFF;
 
 /// Exhaustion one point of natural regeneration costs (`FoodData.tick`).
 const REGEN_EXHAUSTION: f32 = 6.0;
