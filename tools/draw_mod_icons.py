@@ -299,6 +299,34 @@ def dark():
     return im
 
 
+def letter():
+    """A gold letter on the last block over a hole."""
+    im = ground((44, 72, 128), (8, 8, 20))
+    draw = ImageDraw.Draw(im)
+    rng = random.Random(4)
+    # The hole: rings of earth and stone, darker and darker.
+    for i, c in enumerate([(92, 156, 62), (116, 82, 56), (96, 68, 46), (92, 92, 98), (70, 70, 78), (46, 46, 54), (24, 24, 32), (8, 8, 14)]):
+        draw.rectangle((3 + i * 2, 36 + i, 60 - i * 2, 60 - i), fill=c + (255,))
+    # The block that holds, seen from its front.
+    for y in range(37, 53):
+        for x in range(20, 44):
+            top = y < 42 or (y < 44 and rng.random() < 0.5)
+            r, g, b = (104, 176, 70) if top else (134, 96, 66)
+            dim = rng.choice((0.86, 1.0, 1.0, 1.12)) * (0.8 if x > 40 else 1)
+            im.putpixel((x, y), tuple(min(255, int(v * dim)) for v in (r, g, b)) + (255,))
+    draw.rectangle((19, 36, 44, 53), outline=(20, 14, 20, 255))
+    strokes = [((25, 11), (29, 35)), ((25, 11), (38, 15)), ((25, 21), (38, 25)), ((34, 11), (38, 35))]
+    glow(im, lambda d: [d.rectangle(a + b, fill=255) for a, b in strokes], (255, 196, 60), 4, 1.6)
+    for grow, c in ((2, (40, 22, 10)), (1, (150, 84, 14)), (0, (255, 190, 46))):
+        for (a, b), (x, y) in strokes:
+            draw.rectangle((a - grow, b - grow, x + grow, y + grow), fill=c + (255,))
+    for (a, b), (x, y) in strokes:
+        draw.line((a, b, x, b), fill=(255, 238, 160, 255))
+    for (a, b), (x, y) in strokes[:1] + strokes[3:]:
+        draw.line((a, 12, a, y), fill=(255, 224, 120, 255))
+    return im
+
+
 save("loot_beams_glow/icon.png", loot_beams())
 save("rarity_tooltips/icon.png", tooltips())
 save("realistic_drops/icon.png", drops())
@@ -309,3 +337,4 @@ save("natural_disasters/icon.png", tornado())
 save("grappling_hooks/icon.png", hook())
 save("npcs_and_quests/icon.png", quests())
 save("something_in_the_dark/icon.png", dark())
+save("letter_drop/icon.png", letter())
