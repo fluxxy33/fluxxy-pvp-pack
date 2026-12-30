@@ -1,6 +1,6 @@
 [package]
 name = "mod-papillon-aircraft"
-version = "1.1.6"
+version = "1.1.7"
 edition = "2024"
 
 [dependencies]
@@ -13,4 +13,4 @@ horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features =
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+sdk = "66610a21ef0f07dd79a9c333f58d96a10c3b4186"
