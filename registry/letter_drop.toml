@@ -27,4 +27,4 @@ icon = "icons/letter_drop.png"
 key = "RWQnIFtA7/srIncsnAajOFynZXh4zjq4YeCe/WPETz7FaDl6TzCVvf55"
 categories = ["minigame", "adventure"]
 tags = ["stand-on-the-letter", "letter", "challenge", "party", "multiplayer", "server-side"]
-screenshots = ["screenshots/letter_drop/safe.jpg", "screenshots/letter_drop/fall.jpg", "screenshots/letter_drop/letter.jpg"]
+screenshots = ["screenshots/letter_drop/safe.jpg", "screenshots/letter_drop/letter.jpg"]
