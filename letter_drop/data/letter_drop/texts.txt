@@ -1,8 +1,8 @@
-category = Letter Drop
-welcome = Letter Drop is ready: every minute a letter is drawn, and who isn't on a block that starts with it falls. The ground comes back afterwards.
+category = Stand on the Letter
+welcome = Stand on the Letter is ready: every minute a letter is drawn, and who isn't on a block that starts with it falls. The ground comes back afterwards.
 start = [Start the game]
 stop = [Stop]
-on = Letter Drop is on in this world.
+on = Stand on the Letter is on in this world.
 started = The game is on. First letter soon!
 stopped = The game is over. Everything is back in place.
 not_allowed = Only the world's owner or an operator can do that.
