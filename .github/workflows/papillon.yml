@@ -71,7 +71,7 @@ jobs:
             name: "Something in the Dark: Cave Horror"
             once: true
           - id: letter_drop
-            name: "Letter Drop: Stand on the Letter"
+            name: "Stand on the Letter"
             once: true
     env:
       ID: ${{ matrix.id }}
