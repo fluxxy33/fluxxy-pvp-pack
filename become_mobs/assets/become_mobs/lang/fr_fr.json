@@ -8,7 +8,7 @@
   "become_mobs.screen.title": "Tes formes",
   "become_mobs.screen.search": "Rechercher",
   "become_mobs.screen.yourself": "Toi-même",
-  "become_mobs.screen.none_yet": "Tue un mob pour prendre sa forme",
+  "become_mobs.screen.none_yet": "Tue un mob ou un joueur pour prendre sa forme",
   "become_mobs.screen.pick": "Clique sur une forme pour la prendre",
   "become_mobs.gift.fly": "vole",
   "become_mobs.gift.swim": "respire et nage dans l'eau",
@@ -37,5 +37,8 @@
   "gamerule.become_mobs.mobs_ignore_forms": "Les mobs ignorent les joueurs transformés",
   "gamerule.become_mobs.mobs_ignore_forms.description": "Tant qu'ils ne frappent pas un mob",
   "gamerule.become_mobs.every_form_at_once": "Toutes les formes dès le départ",
-  "gamerule.become_mobs.every_form_at_once.description": "Coupé : il faut d'abord tuer le mob. En créatif, elles y sont toutes"
+  "gamerule.become_mobs.every_form_at_once.description": "Coupé : il faut d'abord tuer le mob. En créatif, elles y sont toutes",
+  "become_mobs.message.no_power": "Cette forme n’a pas de pouvoir",
+  "gamerule.become_mobs.players_are_forms": "Les joueurs sont aussi des formes",
+  "gamerule.become_mobs.players_are_forms.description": "Tue un joueur pour prendre son skin et son pseudo. Le chat garde ton vrai nom"
 }

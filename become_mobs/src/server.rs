@@ -1,6 +1,6 @@
 //! The forms players have, the one they are in, and what it gives them.
 use crate::rules::{self, Gift, Power};
-use crate::{FLYING, FORMS, Forms, ID, IGNORED, POWERS, START};
+use crate::{FLYING, FORMS, Forms, ID, IGNORED, PLAYERS, POWERS, START};
 use mod_api::*;
 use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -24,6 +24,9 @@ pub static PLAYER: AttachmentType<Compound> = AttachmentType {
     sync: false,
 };
 
+/// Mojang's value of a skin and its signature.
+type Skin = (String, Option<String>);
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Wish {
     /// To be this kind; empty to be oneself.
@@ -42,6 +45,9 @@ struct State {
     rest: BTreeMap<(u128, &'static str), u64>,
     /// Who hit a mob, and until when mobs mind.
     angry: BTreeMap<u32, u64>,
+    /// The own skin of those who wear another player's. The game doesn't tell the world owner's
+    /// apart from one a mod set, so it is kept before.
+    own: BTreeMap<u128, Option<Skin>>,
     /// Players just back in the world, to put in their form.
     back: Vec<u128>,
     /// The rule by which mobs leave forms alone.
@@ -54,6 +60,7 @@ static STATE: Mutex<State> = Mutex::new(State {
     forms: BTreeMap::new(),
     rest: BTreeMap::new(),
     angry: BTreeMap::new(),
+    own: BTreeMap::new(),
     back: Vec::new(),
     ignored: true,
 });
@@ -68,6 +75,7 @@ pub fn clear() {
     state.forms.clear();
     state.rest.clear();
     state.angry.clear();
+    state.own.clear();
     state.back.clear();
 }
 
@@ -86,6 +94,7 @@ pub fn back(player: u128) {
 pub fn left(player: u128) {
     let mut state = lock();
     state.forms.remove(&player);
+    state.own.remove(&player);
     state.rest.retain(|(whose, _), _| *whose != player);
 }
 
@@ -100,13 +109,14 @@ fn string(tag: &Tag) -> Option<String> {
     }
 }
 
+fn data(host: &mut dyn ServerHost, player: u128) -> Compound {
+    let data = PLAYER.get_existing(host, Holder::Player(player));
+    data.ok().flatten().unwrap_or_default()
+}
+
 /// The forms won, and the one the player was in.
 fn saved(host: &mut dyn ServerHost, player: u128) -> (Vec<String>, String) {
-    let data = PLAYER
-        .get_existing(host, Holder::Player(player))
-        .ok()
-        .flatten()
-        .unwrap_or_default();
+    let data = data(host, player);
     let won = match data.get(&"won".into()) {
         Some(Tag::List(list)) => list.as_slice().iter().filter_map(string).collect(),
         _ => Vec::new(),
@@ -117,14 +127,64 @@ fn saved(host: &mut dyn ServerHost, player: u128) -> (Vec<String>, String) {
 
 fn save(host: &mut dyn ServerHost, player: u128, won: &[String], now: &str) {
     let won: Vec<Tag> = won.iter().map(|kind| Tag::String(kind.as_str().into())).collect();
-    let data: Compound = [
-        ("won".into(), Tag::List(won)),
-        ("now".into(), Tag::String(now.into())),
-    ]
-    .into_iter()
-    .collect();
+    let mut data = data(host, player);
+    data.insert("won".into(), Tag::List(won));
+    data.insert("now".into(), Tag::String(now.into()));
     // A player who left has nothing to keep.
     let _ = PLAYER.set(host, Holder::Player(player), data);
+}
+
+/// Where the skin of a player who was killed is kept.
+fn skin_keys(who: u128) -> [String; 2] {
+    [format!("skin {who:032x}"), format!("signature {who:032x}")]
+}
+
+fn save_skin(host: &mut dyn ServerHost, player: u128, who: u128, skin: Option<Skin>) {
+    let mut data = data(host, player);
+    let (value, signature) = skin.map_or((None, None), |(value, by)| (Some(value), by));
+    for (key, what) in skin_keys(who).into_iter().zip([value, signature]) {
+        match what {
+            Some(what) => data.insert(key.as_str().into(), Tag::String(what.as_str().into())),
+            None => data.remove(&key.as_str().into()),
+        };
+    }
+    let _ = PLAYER.set(host, Holder::Player(player), data);
+}
+
+fn saved_skin(host: &mut dyn ServerHost, player: u128, who: u128) -> Option<Skin> {
+    let data = data(host, player);
+    let [value, signature] = skin_keys(who).map(|key| data.get(&key.as_str().into()).and_then(string));
+    Some((value?, signature))
+}
+
+/// The skin a player joined with, whoever they look like now.
+fn own_skin(host: &dyn ServerHost, player: u128) -> Option<Skin> {
+    if let Some(own) = lock().own.get(&player) {
+        return own.clone();
+    }
+    let has = host.profile_by_uuid(player)?.properties;
+    let skin = has.into_iter().find(|it| it.name == "textures")?;
+    Some((skin.value, skin.signature))
+}
+
+/// Gives a player the skin and the name tag of another, or their own back.
+fn look_like(host: &mut dyn ServerHost, player: PlayerRef, kind: &str) {
+    let uuid = player.uuid();
+    let (skin, name) = if let Some((who, name)) = rules::person(kind) {
+        let own = own_skin(host, uuid);
+        lock().own.insert(uuid, own);
+        (saved_skin(host, uuid, who), Some(name))
+    } else if let Some(own) = lock().own.remove(&uuid) {
+        (own, None)
+    } else {
+        return;
+    };
+    // None at all is the game's default skin.
+    let (value, signature) = skin.unwrap_or_default();
+    player.set_profile_property(host, "textures", &value, signature.as_deref());
+    // A name the game refuses leaves their own.
+    let _ = player.set_profile_name(host, name);
+    player.apply_skin(host);
 }
 
 /// Whether a kind is a mob one can be.
@@ -137,12 +197,16 @@ fn is_form(host: &dyn Host, kind: &str) -> bool {
 
 /// What a player may be: all in creative, else what they won.
 fn may_be(host: &mut dyn ServerHost, player: PlayerRef) -> Vec<String> {
+    let players = on(host, PLAYERS);
+    let (mut won, _) = saved(host, player.uuid());
+    won.retain(|kind| players || rules::person(kind).is_none());
     if player.is_creative(host) == Some(true) || on(host, START) {
+        won.retain(|kind| rules::person(kind).is_some());
         let host = &*host;
         let kinds = host.entity_type_keys().into_iter().map(|kind| kind.id(host));
-        return kinds.filter(|kind| is_form(host, kind)).collect();
+        won.extend(kinds.filter(|kind| is_form(host, kind)));
     }
-    saved(host, player.uuid()).0
+    won
 }
 
 fn tell(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
@@ -164,27 +228,37 @@ fn say(host: &mut dyn ServerHost, player: PlayerRef, key: &str, fallback: &str, 
     let _ = player.action_bar(host, text);
 }
 
-/// A mob died by a player's hand: they may be it from now on.
-pub fn killed(host: &mut dyn ServerHost, by: i32, kind: &str) {
-    let Some(player) = u32::try_from(by)
-        .ok()
-        .and_then(|id| host.entity(id))
-        .and_then(|it| host.living(it))
-        .and_then(|it| it.player(host))
-    else {
+fn player_of(host: &dyn ServerHost, entity: u32) -> Option<PlayerRef> {
+    host.living(host.entity(entity)?)?.player(host)
+}
+
+/// A mob or a player died by a player's hand: they may be it from now on.
+pub fn killed(host: &mut dyn ServerHost, by: i32, entity: u32, kind: &str) {
+    let by = u32::try_from(by).ok().filter(|by| *by != entity);
+    let Some(player) = by.and_then(|by| player_of(host, by)) else {
         return;
     };
-    if !is_form(host, kind) {
+    let (kind, name) = if kind == "minecraft:player" {
+        let dead = player_of(host, entity).filter(|_| on(host, PLAYERS));
+        let Some((who, name)) = dead.and_then(|dead| Some((dead.uuid(), dead.name(host)?))) else {
+            return;
+        };
+        // Whoever they look like, it is them. A new skin takes the place of the one they had.
+        let skin = own_skin(host, who);
+        save_skin(host, player.uuid(), who, skin);
+        (rules::person_form(who, &name), Text::literal(name))
+    } else if is_form(host, kind) {
+        (kind.to_owned(), kind_name(kind))
+    } else {
         return;
-    }
+    };
     let (mut won, now) = saved(host, player.uuid());
-    if won.iter().any(|had| had == kind) {
+    let new = rules::win(&mut won, &kind);
+    save(host, player.uuid(), &won, &now);
+    if !new {
         return;
     }
-    won.push(kind.to_owned());
-    save(host, player.uuid(), &won, &now);
     tell(host, player, false);
-    let name = kind_name(kind);
     say(host, player, "won", "New form: %s", vec![name]);
     let me = player.entity();
     me.play_bound_sound(
@@ -313,7 +387,9 @@ fn become_it(host: &mut dyn ServerHost, player: PlayerRef, kind: &str) -> bool {
         let mut all = host.entity_type_keys().into_iter();
         all.find(|key| key.id(host) == kind)
     });
-    if next.is_some() != shown.is_some() || me.set_disguise(host, shown).is_err() {
+    // A player's form needs no other body.
+    let mob = next.is_some_and(|kind| rules::person(kind).is_none());
+    if mob != shown.is_some() || me.set_disguise(host, shown).is_err() {
         return false;
     }
     let was = {
@@ -329,6 +405,7 @@ fn become_it(host: &mut dyn ServerHost, player: PlayerRef, kind: &str) -> bool {
     crate::sizes(me.id(), size);
     crate::is(me.id(), kind);
     me.refresh_dimensions(host);
+    look_like(host, player, kind);
     strength(host, player, next);
     let flies = next.is_some_and(|kind| Gift::Fly.of(kind)) && on(host, FLYING);
     flight(host, player, flies);
@@ -350,7 +427,7 @@ fn puff(host: &mut dyn ServerHost, player: PlayerRef, kind: &str) {
     }
     let from = SoundSource::Players;
     me.play_bound_sound(host, "minecraft:entity.illusioner.mirror_move", from, 0.7, 1.2);
-    if !kind.is_empty() {
+    if !kind.is_empty() && rules::person(kind).is_none() {
         me.play_bound_sound(host, &rules::voice(kind), from, 1.0, 1.0);
     }
 }
@@ -550,7 +627,8 @@ pub fn tick(host: &mut dyn ServerHost) {
         if let Some(player) = host.player(uuid) {
             let (_, now) = saved(host, uuid);
             // Flight is saved with a player: one who left as a bird and comes back as nothing.
-            if now.is_empty() || !become_it(host, player, &now) {
+            let gone = rules::person(&now).is_some() && !on(host, PLAYERS);
+            if now.is_empty() || gone || !become_it(host, player, &now) {
                 flight(host, player, false);
             }
             tell(host, player, false);
@@ -578,6 +656,9 @@ pub fn tick(host: &mut dyn ServerHost) {
             Wish::Power if free => {
                 let kind = lock().forms.get(&uuid).cloned();
                 match kind {
+                    Some(kind) if rules::person(&kind).is_some() => {
+                        say(host, player, "no_power", "This form has no power", vec![]);
+                    }
                     Some(kind) => power(host, player, &kind),
                     None => say(host, player, "human", "Take a form first", vec![]),
                 }

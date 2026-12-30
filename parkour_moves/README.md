@@ -6,7 +6,7 @@
 - **Wall run:** sprint and jump along a wall. Jump again to leap off it, or sneak to cling to it.
 - **Climb ledges:** hold jump and forward at a wall two blocks high or so.
 - **Slide:** sneak while sprinting.
-- **Dash:** press R.
+- **Dash:** press R (you can change it in Options > Controls).
 - **Roll:** sneak right before you land, and half of the fall is spared.
 
 The camera leans into your moves (you can turn that off), and the others see and hear you do them.

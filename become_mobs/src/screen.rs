@@ -1,9 +1,10 @@
 //! The menu of forms: every mob the player may be, alive in its box.
 use crate::ID;
-use crate::rules::{Gift, Power, finds};
+use crate::rules::{Gift, Power, finds, person};
 use mod_api::client::widgets::{Outcome, TextField, WidgetId, Widgets};
 use mod_api::{
-    ClientHost, DrawContext, FocusKind, GuiEntity, GuiEntityLook, GuiEntityView, Text,
+    ClientHost, DrawContext, FocusKind, GuiEntity, GuiEntityLook, GuiEntityView,
+    GuiPlayerProfile, GuiPlayerProfileError, Text,
 };
 
 const CELL: [f32; 2] = [52.0, 62.0];
@@ -216,17 +217,24 @@ impl Screen {
                 }
             };
             let size = zoom(row.size, [view[2] - 6.0, view[3] - 6.0]);
-            let entity = if row.kind.is_empty() {
+            // The game's clip is a box of its own: half a mob would stick out of the list.
+            let whole = view[1] >= y && view[1] + view[3] <= y + h;
+            let corners = [view[0], view[1], view[0] + view[2], view[1] + view[3]];
+            let view = GuiEntityView::new(corners, size, 0.0, look);
+            let entity = if let Some((uuid, _)) = person(&row.kind) {
+                let who = GuiPlayerProfile::ById(uuid);
+                // Someone without an account has the default skin.
+                let drawn = if whole { draw.player_profile(&who, view) } else { Ok(()) };
+                matches!(drawn, Err(e) if e != GuiPlayerProfileError::Pending)
+                    .then(|| GuiEntity::kind("minecraft:mannequin".to_owned()))
+            } else if row.kind.is_empty() {
                 host.local_player()
                     .map(|me| GuiEntity::existing(me.entity()))
             } else {
                 Some(GuiEntity::kind(row.kind.clone()))
             };
-            // The game's clip is a box of its own: half a mob would stick out of the list.
-            let whole = view[1] >= y && view[1] + view[3] <= y + h;
-            let corners = [view[0], view[1], view[0] + view[2], view[1] + view[3]];
             if let Some(entity) = entity.filter(|_| whole) {
-                let _ = draw.entity(&entity, GuiEntityView::new(corners, size, 0.0, look));
+                let _ = draw.entity(&entity, view);
             }
             let mut name = row.title.clone();
             if draw.text_width(&name) > CELL[0] - 4.0 {

@@ -163,6 +163,32 @@ pub fn never(kind: &str) -> bool {
         )
 }
 
+/// The form of a player who was killed, as one word a mob's id can't be mistaken for.
+pub fn person_form(uuid: u128, name: &str) -> String {
+    format!("player:{uuid:032x}:{name}")
+}
+
+/// Who a form is, when it is a player.
+pub fn person(kind: &str) -> Option<(u128, &str)> {
+    let (uuid, name) = kind.strip_prefix("player:")?.split_once(':')?;
+    Some((u128::from_str_radix(uuid, 16).ok()?, name))
+}
+
+/// Adds a form to those won. A player who changed their name takes the place of the old one.
+/// Whether it is new.
+pub fn win(won: &mut Vec<String>, kind: &str) -> bool {
+    let who = person(kind).map(|(uuid, _)| uuid);
+    let same = |had: &&mut String| {
+        *had == kind || who.is_some() && person(had).map(|(uuid, _)| uuid) == who
+    };
+    if let Some(had) = won.iter_mut().find(same) {
+        kind.clone_into(had);
+        return false;
+    }
+    won.push(kind.to_owned());
+    true
+}
+
 /// The sound a kind makes on its own.
 pub fn voice(kind: &str) -> String {
     let what = match name(kind) {
@@ -475,5 +501,21 @@ mod tests {
         assert!(moves("minecraft:horse", "head_parts", looks).is_some());
         assert_eq!(moves("minecraft:horse", "head_parts/head", looks), None);
         assert!(moves("minecraft:warden", "bone/body/head", looks).is_some());
+    }
+
+    #[test]
+    fn a_player_is_a_form_once() {
+        let steve = person_form(0xab, "Steve");
+        assert_eq!(person(&steve), Some((0xab, "Steve")));
+        assert_eq!(person("minecraft:cow"), None);
+        assert_eq!(person("player:zz:Steve"), None);
+        assert!(never(&steve), "no mob is a player");
+        assert!(Gift::ALL.into_iter().all(|gift| !gift.of(&steve)));
+        assert_eq!(Power::of(&steve), None);
+        let mut won = vec!["minecraft:cow".to_owned()];
+        assert!(win(&mut won, &steve));
+        assert!(!win(&mut won, "minecraft:cow"));
+        assert!(!win(&mut won, &person_form(0xab, "Alex")));
+        assert_eq!(won, ["minecraft:cow", &person_form(0xab, "Alex")]);
     }
 }

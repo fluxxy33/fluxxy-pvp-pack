@@ -8,7 +8,7 @@
   "become_mobs.screen.title": "Your forms",
   "become_mobs.screen.search": "Search",
   "become_mobs.screen.yourself": "Yourself",
-  "become_mobs.screen.none_yet": "Kill a mob to take its form",
+  "become_mobs.screen.none_yet": "Kill a mob or a player to take its form",
   "become_mobs.screen.pick": "Click a form to take it",
   "become_mobs.gift.fly": "flies",
   "become_mobs.gift.swim": "breathes and swims in water",
@@ -37,5 +37,8 @@
   "gamerule.become_mobs.mobs_ignore_forms": "Mobs ignore players in a form",
   "gamerule.become_mobs.mobs_ignore_forms.description": "Until they hit a mob",
   "gamerule.become_mobs.every_form_at_once": "Every form from the start",
-  "gamerule.become_mobs.every_form_at_once.description": "Off: a mob must be killed first. In creative all are there anyway"
+  "gamerule.become_mobs.every_form_at_once.description": "Off: a mob must be killed first. In creative all are there anyway",
+  "become_mobs.message.no_power": "This form has no power",
+  "gamerule.become_mobs.players_are_forms": "Players are forms too",
+  "gamerule.become_mobs.players_are_forms.description": "Kill a player to take their skin and name tag. The chat keeps your own name"
 }

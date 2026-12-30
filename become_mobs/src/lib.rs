@@ -1,4 +1,5 @@
-//! Morph: kill a mob and take its form, with its size, its health and what it can do.
+//! Morph: kill a mob and take its form, with its size, its health and what it can do. Kill a player
+//! and take their skin and name.
 //!
 //! The server keeps the forms and shows a player to the others as the game's own mob. A player's
 //! own client brings the menu and draws their body from behind.
@@ -18,6 +19,7 @@ pub const POWER: &str = "power";
 pub const POWERS: &str = "become_mobs:mob_powers";
 pub const FLYING: &str = "become_mobs:flying_forms_fly";
 pub const IGNORED: &str = "become_mobs:mobs_ignore_forms";
+pub const PLAYERS: &str = "become_mobs:players_are_forms";
 pub const START: &str = "become_mobs:every_form_at_once";
 
 /// Client to server: 0 the menu is asked for, 1 be this kind, 2 the power key.
@@ -93,7 +95,13 @@ impl Hooks for Morph {
         let _ = POOF.set(r.particle_key("minecraft:poof"));
         let category = "become_mobs:morph";
         let _ = r.game_rule_category(category);
-        for (rule, is) in [(POWERS, true), (FLYING, true), (IGNORED, true), (START, false)] {
+        for (rule, is) in [
+            (POWERS, true),
+            (FLYING, true),
+            (IGNORED, true),
+            (PLAYERS, true),
+            (START, false),
+        ] {
             let _ = r.game_rule_bool(rule, category, is);
         }
         let mut payloads = r.payload_handlers();
@@ -230,9 +238,7 @@ impl Hooks for Morph {
     }
 
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
-        if event.kind != "minecraft:player" {
-            server::killed(host, event.source.causing, event.kind);
-        }
+        server::killed(host, event.source.causing, event.entity, event.kind);
         Flow::Continue
     }
 

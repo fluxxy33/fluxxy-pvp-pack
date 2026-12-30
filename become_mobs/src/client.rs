@@ -121,6 +121,11 @@ fn rows(host: &dyn ClientHost, may: Vec<String>) -> Vec<Row> {
     let mut rows: Vec<Row> = may
         .into_iter()
         .map(|kind| {
+            if let Some((_, name)) = rules::person(&kind) {
+                let title = name.to_owned();
+                let size = [0.6, 1.8];
+                return Row { kind, title, size };
+            }
             let key = format!("entity.minecraft.{}", rules::name(&kind));
             let title = host
                 .text_string(&Text::translate(key, vec![]))
@@ -142,7 +147,8 @@ pub fn tick(host: &mut dyn ClientHost) {
         && host.playing()
     {
         if with(|client| client.now != forms.now) {
-            let body = if forms.now.is_empty() {
+            // A player's form is their skin, which the game draws.
+            let body = if forms.now.is_empty() || rules::person(&forms.now).is_some() {
                 Vec::new()
             } else {
                 build(host, &forms.now)
