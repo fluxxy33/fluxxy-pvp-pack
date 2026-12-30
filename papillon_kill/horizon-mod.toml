@@ -1,6 +1,6 @@
 id = "papillon_kill"
 name = "Papillon Kill Animations"
-version = "1.1.8"
+version = "1.1.9"
 description = "Kill a player and their body plays one of 44 animations, at random, with sounds and effects."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "client"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "97ba662978502a5812bb346da083e4d62687113e477872ee3a0ed84e1bd72888063d67af2a6a0b07a1df8cab495ba6cc3982add89412ec8b049f616afae83634"
+sha512 = "babed7df9669bca3b36a2a7e45bb55c47df19ff2feae5ff37de5f2d54728cf5ccdbe94991ea0a1c17431390e1b5e75993fe48939d21078a54156e7deabc380f8"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
