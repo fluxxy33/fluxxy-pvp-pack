@@ -7,7 +7,7 @@ mod rules;
 use mod_api::*;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
-const ID: &str = "motion_blur";
+const ID: &str = "cinematic_motion_blur";
 const TOGGLE: &str = "toggle";
 
 struct State {

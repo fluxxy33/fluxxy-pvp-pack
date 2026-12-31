@@ -248,7 +248,7 @@ def parkour_moves():
     return i
 
 
-def motion_blur():
+def cinematic_motion_blur():
     i = Icon((70, 116, 255), (40, 44, 170), (10, 8, 44), (140, 230, 255), at=(300, 230), seed=11)
     b = i.block(12, "grass")
     # It flies to the right: the picture it leaves is smeared behind it.
@@ -272,7 +272,7 @@ def motion_blur():
     return i
 
 
-ICONS = {f.__name__: f for f in (motion_blur, parkour_moves, become_mobs, random_drops, manhunt)}
+ICONS = {f.__name__: f for f in (cinematic_motion_blur, parkour_moves, become_mobs, random_drops, manhunt)}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ICONS:

@@ -1,0 +1,11 @@
+{
+  "cinematic_motion_blur.setting.enabled": "Motion blur",
+  "cinematic_motion_blur.setting.enabled.tooltip": "Turns it all on or off. There is a key for it in Options > Controls too",
+  "cinematic_motion_blur.setting.camera": "Camera blur (%)",
+  "cinematic_motion_blur.setting.camera.tooltip": "Blurs the picture as you look around, as much at 60 FPS as at 500. Nothing is blurred while the view stands still",
+  "cinematic_motion_blur.setting.trail": "Trails (%)",
+  "cinematic_motion_blur.setting.trail.tooltip": "The classic motion blur: a fading trail behind everything that moves, players and items too",
+  "cinematic_motion_blur.setting.sharp_hand": "Keep the hand sharp",
+  "cinematic_motion_blur.setting.sharp_hand.tooltip": "The camera blur leaves your hand and what it holds alone",
+  "cinematic_motion_blur.key.toggle": "Turn motion blur on or off"
+}

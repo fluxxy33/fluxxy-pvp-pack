@@ -1,0 +1,29 @@
+{
+  "targets": {
+    "cinematic_motion_blur:mixed": {},
+    "cinematic_motion_blur:history": { "persistent": true }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "cinematic_motion_blur:post/trail",
+      "inputs": [
+        { "sampler_name": "In", "target": "minecraft:main" },
+        { "sampler_name": "Before", "target": "cinematic_motion_blur:history" }
+      ],
+      "output": "cinematic_motion_blur:mixed"
+    },
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "cinematic_motion_blur:post/copy",
+      "inputs": [{ "sampler_name": "In", "target": "cinematic_motion_blur:mixed" }],
+      "output": "cinematic_motion_blur:history"
+    },
+    {
+      "vertex_shader": "minecraft:core/screentriangle",
+      "fragment_shader": "cinematic_motion_blur:post/copy",
+      "inputs": [{ "sampler_name": "In", "target": "cinematic_motion_blur:mixed" }],
+      "output": "minecraft:main"
+    }
+  ]
+}

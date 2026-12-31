@@ -1,19 +1,19 @@
 {
-  "targets": { "motion_blur:swap": {} },
+  "targets": { "cinematic_motion_blur:swap": {} },
   "passes": [
     {
       "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "motion_blur:post/camera",
+      "fragment_shader": "cinematic_motion_blur:post/camera",
       "inputs": [
         { "sampler_name": "In", "target": "minecraft:main", "bilinear": true },
         { "sampler_name": "Depth", "target": "minecraft:main", "use_depth_buffer": true }
       ],
-      "output": "motion_blur:swap"
+      "output": "cinematic_motion_blur:swap"
     },
     {
       "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "motion_blur:post/copy",
-      "inputs": [{ "sampler_name": "In", "target": "motion_blur:swap" }],
+      "fragment_shader": "cinematic_motion_blur:post/copy",
+      "inputs": [{ "sampler_name": "In", "target": "cinematic_motion_blur:swap" }],
       "output": "minecraft:main"
     }
   ]

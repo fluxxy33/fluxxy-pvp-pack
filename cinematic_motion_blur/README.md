@@ -1,4 +1,4 @@
-# Motion Blur
+# Cinematic Motion Blur
 
 **Turn your head and the world flows.** Smooth, cinematic motion blur, made for clips and for everyday play.
 
