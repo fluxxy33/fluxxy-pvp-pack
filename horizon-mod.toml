@@ -1,6 +1,6 @@
 id = "fluxxy_pvp"
 name = "Fluxxy's PvP Pack"
-version = "1.0.12"
+version = "1.0.13"
 description = "PvP helpers in one mod: low fire, food info, armour HUD, item counters, damage indicator and elytra pitch."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "d273104104a04a97dec8723dffebb7be9ffec4c221c6dfd81c8f1d648384d180174986259be82c42aa398676499f71e0de79130ab4a10d6a67dd8f1a388102c2"
+sha512 = "d51fd2cf00e6ddaf4ac425715568a512626dd4c5161f0e01665c9a6e0cc2b93b4e0fcc6d1a15ab73748f7fd7f17e15fa66e019bfb3b5f219c8545206d38f98a2"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
