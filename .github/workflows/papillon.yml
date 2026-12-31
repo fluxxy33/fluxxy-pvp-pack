@@ -73,8 +73,8 @@ jobs:
           - id: letter_drop
             name: "Stand on the Letter"
             once: true
-          - id: motion_blur
-            name: "Motion Blur"
+          - id: cinematic_motion_blur
+            name: "Cinematic Motion Blur"
             once: true
           - id: parkour_moves
             name: "Parkour: Double Jump, Wall Run & Slide"
