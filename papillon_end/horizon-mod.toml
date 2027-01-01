@@ -1,6 +1,6 @@
 id = "papillon_end"
 name = "Papillon End Update"
-version = "1.0.8"
+version = "1.0.9"
 description = "Seven new End lands, builder cities, relics, six bosses and the Dawn beyond."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -13,5 +13,5 @@ capabilities = ["registries"]
 
 [native]
 game = "26.4.1"
-horizon = "b7fad5b4222906033b3a3621924169e9256b1eee"
+horizon = "0632bb989214233e82dcd837950a521c15d97d02"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
