@@ -1,6 +1,6 @@
 id = "papillon_compass"
 name = "Papillon Compass"
-version = "1.0.7"
+version = "1.0.8"
 description = "Find the nearest biome or structure: pick it in a list, follow the needle."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "4078e77c4953cdc29169382cfad202cc1b0463efc5d8942280b610afcc689f789636cff3411ca5ddfa44e8848ce3338b203f8f1a64d94ac727704af23916db52"
+sha512 = "0052389bc149eb948b18442c836fc8638cb2629afe19da910ce2a9b9e9edaea3d19e2a6a01271619df3c1446080d1dfac9080a8c50d3446151d765acc086ba0e"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
