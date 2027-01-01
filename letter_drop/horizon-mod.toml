@@ -1,6 +1,6 @@
 id = "letter_drop"
 name = "Stand on the Letter"
-version = "1.0.1"
+version = "1.0.2"
 description = "Every minute a letter is drawn. Stand on a block that starts with it, or fall."
 authors = ["fluxxy33"]
 license = "MIT"
@@ -10,5 +10,5 @@ side = "server"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "db22c5a6b1749ac6b74a704d3ab56dfd9cd3bf9e041a40a5b7a8d2641fa74b55f2da590a732d2cac7e109acb6517c397b6590c00958ae536ec223674f070c921"
+sha512 = "9d526c3f23ede785e6be9ca0d156dd1157f40c3f84ef3898090f8468ae6d47e8bc785cfb8b894e866ff5bc53c53258eca83471f29b30351720f32cb0984abb13"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

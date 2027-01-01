@@ -13,7 +13,8 @@ pub const ID: &str = "letter_drop";
 pub const PLAYING: &str = "letter_drop:playing";
 pub const BETWEEN: &str = "letter_drop:seconds_between_letters";
 pub const TO_FIND: &str = "letter_drop:seconds_to_find";
-pub const RADIUS: &str = "letter_drop:hole_radius";
+// Not `hole_radius` any more: worlds saved with it would keep the small hole.
+pub const RADIUS: &str = "letter_drop:hole_size";
 pub const ANY_WORD: &str = "letter_drop:any_word_counts";
 pub const DIE: &str = "letter_drop:fallers_die";
 const COMMAND: &str = "letters";
@@ -59,7 +60,7 @@ impl Hooks for LetterDrop {
         let _ = r.game_rule_bool(PLAYING, category, false);
         let _ = r.game_rule_int(BETWEEN, category, 60, 5, 3600);
         let _ = r.game_rule_int(TO_FIND, category, 15, 3, 300);
-        let _ = r.game_rule_int(RADIUS, category, 12, 3, 16);
+        let _ = r.game_rule_int(RADIUS, category, 28, 3, 32);
         let _ = r.game_rule_bool(ANY_WORD, category, false);
         let _ = r.game_rule_bool(DIE, category, true);
     }

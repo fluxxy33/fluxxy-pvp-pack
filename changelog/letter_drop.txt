@@ -1,1 +1,1 @@
-First version.
+A much bigger hole, which opens around you even when you are on the right block: only your block stays. The name of the block under your feet is no longer shown.

@@ -14,12 +14,11 @@
   "letter_drop.bar.nobody": "En attente d'un joueur en Survie",
   "letter_drop.stand": "Monte sur un bloc qui commence par elle",
   "letter_drop.stand_any": "Monte sur un bloc dont un mot commence par elle",
-  "letter_drop.nothing": "Rien sous tes pieds",
   "gamerule.category.letter_drop.game": "Stand on the Letter",
   "gamerule.letter_drop.playing": "Stand on the Letter : jouer",
   "gamerule.letter_drop.seconds_between_letters": "Secondes entre les lettres",
   "gamerule.letter_drop.seconds_to_find": "Secondes pour trouver un bloc",
-  "gamerule.letter_drop.hole_radius": "Rayon du trou",
+  "gamerule.letter_drop.hole_size": "Rayon du trou",
   "gamerule.letter_drop.any_word_counts": "Tous les mots du nom d'un bloc comptent",
   "gamerule.letter_drop.fallers_die": "Les joueurs qui tombent meurent"
 }

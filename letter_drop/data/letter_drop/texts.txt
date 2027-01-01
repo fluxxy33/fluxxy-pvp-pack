@@ -13,4 +13,3 @@ bar.fall = Letter %s: hold on!
 bar.nobody = Waiting for a player in Survival
 stand = Stand on a block that starts with it
 stand_any = Stand on a block with a word that starts with it
-nothing = Nothing under your feet

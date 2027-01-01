@@ -1,22 +1,20 @@
 //! A game in each dimension that has players: the draw, the search, the fall and the ground's return.
-use crate::rules::{self, Around};
+use crate::rules::{self, Around, JUMP};
 use crate::{ANY_WORD, BETWEEN, DIE, ID, PLAYING, RADIUS, TO_FIND, tr};
 use mod_api::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-/// Blocks changed in a tick, at most.
-const CHANGES: usize = 3000;
+/// Blocks changed in a tick, at most: a mod that works for over 100 ms is stopped for good.
+const CHANGES: usize = 4000;
 /// Columns looked at in a tick for the letters around.
 const LOOKS: usize = 200;
 /// Chunks read in a tick before the fall.
-const READS: usize = 6;
-/// How far under a jumping player the ground still counts.
-const JUMP: i32 = 4;
+const READS: usize = 2;
 /// Blocks around a player where a letter must have a block.
 const NEAR: i32 = 20;
 /// Columns of all the holes together: with many players, each has a smaller one.
-const COLUMNS: f64 = 1200.0;
+const COLUMNS: f64 = 3300.0;
 const ROLL: i32 = 40;
 /// Ticks the hole stays open: enough to fall out of the world.
 const OPEN: i32 = 90;
@@ -43,9 +41,8 @@ static HOLE: AttachmentType<Compound> = AttachmentType {
     sync: false,
 };
 
-/// A block's name and the letters it is good for: the first one, and each word's.
+/// The letters a block's name is good for: the first one, and each word's.
 struct Name {
-    text: String,
     first: BTreeSet<char>,
     any: BTreeSet<char>,
 }
@@ -85,7 +82,12 @@ struct Game {
     /// Where the hole will be, by chunk, and is.
     plan: Vec<Part>,
     columns: HashSet<[i32; 2]>,
-    /// What the hole takes, the highest first, and how many of them are gone.
+    /// The feet of who is on a right block, and how far the hole goes around them.
+    safe: Vec<[i32; 3]>,
+    radius: i32,
+    /// What the hole will take, by turn: from the players' feet outwards and down.
+    turns: BTreeMap<i32, Vec<([i32; 3], BlockState, bool)>>,
+    /// The same in one row, and how many of them are gone.
     cells: Vec<([i32; 3], BlockState, bool)>,
     gone: usize,
     chunks: Vec<[i32; 2]>,
@@ -96,12 +98,24 @@ struct Game {
     floor: i32,
 }
 
+/// A hole the world was closed with, and what is still to put back.
+struct Mending {
+    dimension: String,
+    chunk: [i32; 2],
+    floor: i32,
+    states: Vec<Option<BlockState>>,
+    cells: Vec<i32>,
+}
+
 #[derive(Default)]
 struct Games {
     names: Names,
     games: BTreeMap<String, Game>,
     /// Chunks that came in and may have an open hole.
     loaded: Vec<(String, [i32; 2])>,
+    /// The one being filled, and who waits in the air for the ground.
+    mending: Option<Mending>,
+    waiting: HashMap<PlayerRef, [f64; 3]>,
     hurry: bool,
 }
 
@@ -137,7 +151,6 @@ fn name(host: &dyn ServerHost, state: BlockState) -> Option<Name> {
     Some(Name {
         first: rules::letters(&text, false),
         any: rules::letters(&text, true),
-        text,
     })
 }
 
@@ -179,8 +192,7 @@ fn touched(
     for down in 0..=JUMP {
         let below = layer(at[1] - 0.01 - f64::from(down));
         if !below.is_empty() {
-            // What is underfoot first: that is the block the player reads.
-            all.splice(0..0, below);
+            all.extend(below);
             break;
         }
     }
@@ -219,14 +231,12 @@ pub fn hurry() {
     lock().get_or_insert_default().hurry = true;
 }
 
-/// The world closes: every hole does first.
+/// The world closes: there is no time to fill a hole, so it stays saved and `mend` does when the
+/// world is back. Who fell waits for that where the fall began.
 pub fn close(host: &mut dyn ServerHost) {
     let games = lock().take().unwrap_or_default();
-    for (dimension, mut game) in games.games {
-        if let Some(level) = host.level(&dimension) {
-            game.fill(host, level, usize::MAX);
-            game.settle(host);
-        }
+    for (dimension, game) in games.games {
+        game.rescue(host);
         if let Some(bar) = host.boss_bar(&bar_id(&dimension)) {
             bar.remove(host);
         }
@@ -245,10 +255,15 @@ pub fn tick(host: &mut dyn ServerHost, level: LevelRef) {
     };
     mend(host, level, games, &dimension);
     if !on(host, PLAYING) {
-        if let Some(mut game) = games.games.remove(&dimension) {
-            game.fill(host, level, usize::MAX);
+        if let Some(game) = games.games.get_mut(&dimension) {
+            game.keep(host, level);
+            game.rescue(host);
+            if !game.fill(host, level, CHANGES) {
+                return;
+            }
             game.settle(host);
             game.forget(host);
+            games.games.remove(&dimension);
         }
         if let Some(bar) = host.boss_bar(&bar_id(&dimension)) {
             bar.remove(host);
@@ -269,45 +284,95 @@ pub fn tick(host: &mut dyn ServerHost, level: LevelRef) {
     games.games.insert(dimension, game);
 }
 
-/// Fills the holes that were open when the game stopped without closing them.
+/// Fills the holes the world was closed with, a part each tick.
 fn mend(host: &mut dyn ServerHost, level: LevelRef, games: &mut Games, dimension: &str) {
-    if games.loaded.iter().all(|(of, _)| of != dimension) {
+    let here = |games: &Games| {
+        games
+            .mending
+            .as_ref()
+            .is_some_and(|m| m.dimension == dimension)
+    };
+    if !here(games) && games.loaded.iter().all(|(of, _)| of != dimension) {
         return;
     }
     let busy = games.games.get(dimension).map(|game| game.chunks.clone());
     let mut later = Vec::new();
     for (of, chunk) in std::mem::take(&mut games.loaded) {
-        if of != dimension || busy.as_ref().is_some_and(|busy| busy.contains(&chunk)) {
+        if of != dimension
+            || games.mending.is_some()
+            || busy.as_ref().is_some_and(|busy| busy.contains(&chunk))
+        {
             later.push((of, chunk));
-            continue;
+        } else if let Ok(Some(data)) = HOLE.get_existing(host, Holder::Chunk(chunk)) {
+            games.mending = mending(&*host, dimension, chunk, &data);
         }
-        let holder = Holder::Chunk(chunk);
-        let Ok(Some(data)) = HOLE.get_existing(host, holder) else {
-            continue;
-        };
-        let (Some(Tag::Int(floor)), Some(Tag::List(palette)), Some(Tag::IntArray(cells))) = (
-            data.get(&"floor".into()),
-            data.get(&"palette".into()),
-            data.get(&"cells".into()),
-        ) else {
-            continue;
-        };
-        let states: Vec<Option<BlockState>> = palette
-            .iter()
-            .map(|tag| match tag {
-                Tag::String(name) => host.block_state_id(&name.to_string().ok()?),
-                _ => None,
-            })
-            .collect();
-        for cell in cells.iter().rev() {
-            let (pos, state) = rules::unpack(*cell, chunk, *floor);
-            if let Some(Some(state)) = states.get(state) {
-                put_back(host, level, &mut games.names, pos, *state);
-            }
-        }
-        let _ = HOLE.remove(host, holder);
     }
     games.loaded = later;
+    let holes: HashSet<[i32; 2]> = if here(games) {
+        let waiting = games.loaded.iter().filter(|(of, _)| of == dimension);
+        let now = games.mending.iter().map(|m| m.chunk);
+        waiting.map(|(_, chunk)| *chunk).chain(now).collect()
+    } else {
+        HashSet::new()
+    };
+    // Nobody falls into a hole that is closing.
+    for player in level.online_players(&*host).unwrap_or_default() {
+        let Some(at) = player.entity().position(&*host) else {
+            continue;
+        };
+        let [x, _, z] = block(at);
+        let busy = busy.as_ref().is_some_and(|b| b.contains(&[x >> 4, z >> 4]));
+        if holes.contains(&[x >> 4, z >> 4]) && !busy {
+            let at = *games.waiting.entry(player).or_insert(at);
+            lift(host, player.entity(), at);
+        } else {
+            games.waiting.remove(&player);
+        }
+    }
+    let Some(mut hole) = games.mending.take_if(|m| m.dimension == dimension) else {
+        return;
+    };
+    for _ in 0..CHANGES {
+        let Some(cell) = hole.cells.pop() else {
+            let _ = HOLE.remove(host, Holder::Chunk(hole.chunk));
+            return;
+        };
+        let (pos, state) = rules::unpack(cell, hole.chunk, hole.floor);
+        if !level.is_loaded(&*host, pos) {
+            // It went away: all of it again when it returns.
+            return;
+        }
+        if let Some(Some(state)) = hole.states.get(state) {
+            put_back(host, level, &mut games.names, pos, *state);
+        }
+    }
+    games.mending = Some(hole);
+}
+
+fn mending(
+    host: &dyn ServerHost,
+    dimension: &str,
+    chunk: [i32; 2],
+    data: &Compound,
+) -> Option<Mending> {
+    let (Some(Tag::Int(floor)), Some(Tag::List(palette)), Some(Tag::IntArray(cells))) = (
+        data.get(&"floor".into()),
+        data.get(&"palette".into()),
+        data.get(&"cells".into()),
+    ) else {
+        return None;
+    };
+    let state = |tag| match tag {
+        &Tag::String(ref name) => host.block_state_id(&name.to_string().ok()?),
+        _ => None,
+    };
+    Some(Mending {
+        dimension: dimension.into(),
+        chunk,
+        floor: *floor,
+        states: palette.iter().map(state).collect(),
+        cells: cells.iter().copied().collect(),
+    })
 }
 
 /// Puts a block back where there is only air or a fluid that ran in: what a player built stays.
@@ -343,6 +408,9 @@ impl Game {
             players: Vec::new(),
             plan: Vec::new(),
             columns: HashSet::new(),
+            safe: Vec::new(),
+            radius: 0,
+            turns: BTreeMap::new(),
             cells: Vec::new(),
             gone: 0,
             chunks: Vec::new(),
@@ -378,11 +446,11 @@ impl Game {
                 Phase::Search(number(host, TO_FIND, 15) * 20)
             }
             Phase::Search(left) if left > 0 => {
-                self.guide(host, level, &mut games.names, any, left);
+                count(host, level, left);
                 Phase::Search(left - 1)
             }
             Phase::Search(_) => {
-                self.aim(host, level);
+                self.aim(host, level, &mut games.names, any);
                 Phase::Read
             }
             Phase::Read => {
@@ -390,7 +458,10 @@ impl Game {
                     self.read(host, level, &mut games.names, any);
                 }
                 if self.plan.is_empty() {
-                    self.cells.sort_by_key(|(pos, ..)| -pos[1]);
+                    self.cells = std::mem::take(&mut self.turns)
+                        .into_values()
+                        .flatten()
+                        .collect();
                     self.hold(host, level);
                     Phase::Fall
                 } else {
@@ -539,58 +610,26 @@ impl Game {
         }
     }
 
-    /// Tells each player the block underfoot, green if it is right, and counts the last seconds.
-    fn guide(
-        &self,
-        host: &mut dyn ServerHost,
-        level: LevelRef,
-        names: &mut Names,
-        any: bool,
-        left: i32,
-    ) {
-        for (player, at) in playing(&*host, level) {
-            if left % 4 == 0 {
-                let (safe, called) = self.standing(&*host, level, names, any, at);
-                let line = match called {
-                    Some(name) => colored(name, if safe { "green" } else { "red" }),
-                    None => tr("nothing", vec![], "gray"),
-                };
-                let _ = player.action_bar(host, line);
-            }
-            if left <= 100 && left % 20 == 0 {
-                let pitch = if left == 20 { 1.5 } else { 1.0 };
-                sound(host, player, "minecraft:block.note_block.pling", 0.7, pitch);
-            }
-        }
-    }
-
-    /// Is a player at `at` safe, and the name of the block that says so.
-    fn standing(
-        &self,
-        host: &dyn ServerHost,
-        level: LevelRef,
-        names: &mut Names,
-        any: bool,
-        at: [f64; 3],
-    ) -> (bool, Option<String>) {
-        let states = touched(host, level, names, at);
-        let right = states.iter().copied().find(|state| {
-            letters(host, names, *state, any).is_some_and(|all| all.contains(&self.letter))
-        });
-        let shown = right.or(states.first().copied());
-        let called = shown.and_then(|state| names.get(&state)?.as_ref());
-        (right.is_some(), called.map(|name| name.text.clone()))
-    }
-
     /// The time is up: where the ground goes.
-    fn aim(&mut self, host: &mut dyn ServerHost, level: LevelRef) {
+    fn aim(&mut self, host: &mut dyn ServerHost, level: LevelRef, names: &mut Names, any: bool) {
         self.players = playing(&*host, level)
             .into_iter()
             .map(|(player, at)| Player { player, at })
             .collect();
         let feet: Vec<[i32; 3]> = self.players.iter().map(|p| block(p.at)).collect();
         let fair = (COLUMNS / 3.2 / feet.len().max(1) as f64).sqrt() as i32;
-        let radius = number(host, RADIUS, 12).clamp(3, 16).min(fair.max(3));
+        let radius = number(host, RADIUS, 28).clamp(3, 32).min(fair.max(3));
+        self.radius = radius;
+        for p in &self.players {
+            let right = touched(&*host, level, names, p.at)
+                .into_iter()
+                .any(|state| {
+                    letters(&*host, names, state, any).is_some_and(|all| all.contains(&self.letter))
+                });
+            if right {
+                self.safe.push(block(p.at));
+            }
+        }
         let mut plan: BTreeMap<[i32; 2], Vec<([i32; 2], i32)>> = BTreeMap::new();
         for &[x, _, z] in &feet {
             for x in x - radius..=x + radius {
@@ -622,6 +661,12 @@ impl Game {
             return;
         };
         let hung = hung(&*host, level, chunk, self.floor);
+        let feet: Vec<[i32; 3]> = self.players.iter().map(|p| block(p.at)).collect();
+        let columns: Vec<_> = columns
+            .into_iter()
+            .map(|(column, top)| (column, top, rules::far(column, &feet) * 6))
+            .collect();
+        let mut cells = Vec::new();
         let mut palette: Vec<String> = Vec::new();
         let mut packed = Vec::new();
         for section in &sections {
@@ -643,7 +688,7 @@ impl Game {
                     (state, right, number)
                 }));
             }
-            for &([x, z], top) in &columns {
+            for &([x, z], top, far) in &columns {
                 for y in section.y * 16..(section.y * 16 + 16).min(top) {
                     let at = (y & 15) << 8 | (z & 15) << 4 | x & 15;
                     let state = section
@@ -661,14 +706,15 @@ impl Game {
                                 .all(|(v, (a, b))| (a..=b).contains(&v))
                         })
                     };
-                    if *right || hangs() {
+                    let stays = || !rules::goes_too([x, y, z], &self.safe, self.radius);
+                    if *right && stays() || hangs() {
                         continue;
                     }
                     let Some(cell) = rules::pack(x, y, z, self.floor, *number) else {
                         continue;
                     };
                     packed.push(cell);
-                    self.cells.push(([x, y, z], *state, false));
+                    cells.push((far - y, ([x, y, z], *state, false)));
                 }
             }
         }
@@ -681,15 +727,15 @@ impl Game {
         .into_iter()
         .collect();
         if HOLE.set(host, Holder::Chunk(chunk), data).is_ok() {
-            self.chunks.push(chunk);
-        } else {
             // What can't be saved isn't dug.
-            self.cells
-                .retain(|([x, _, z], ..)| [x >> 4, z >> 4] != chunk);
+            self.chunks.push(chunk);
+            for (turn, cell) in cells {
+                self.turns.entry(turn).or_default().push(cell);
+            }
         }
     }
 
-    /// Takes the next blocks away, from the top. Whether that was all.
+    /// Takes the next blocks away. Whether that was all.
     fn dig(&mut self, host: &mut dyn ServerHost, level: LevelRef) -> bool {
         let Some(air) = host.block_state_id("minecraft:air") else {
             return true;
@@ -716,7 +762,7 @@ impl Game {
         self.gone >= self.cells.len()
     }
 
-    /// Puts blocks back, from the bottom. Whether that was all.
+    /// Puts blocks back, the last ones first. Whether that was all.
     fn fill(&mut self, host: &mut dyn ServerHost, level: LevelRef, most: usize) -> bool {
         let mut names = Names::new();
         for _ in 0..most.min(self.gone) {
@@ -774,6 +820,11 @@ impl Game {
     /// Keeps them there, and brings what falls in back up: a player's things above all.
     fn keep(&mut self, host: &mut dyn ServerHost, level: LevelRef) {
         for (entity, at) in self.over(&*host, level) {
+            // An animal that walks in stays at the edge, not on a player.
+            if host.living(entity).is_some() {
+                self.held.entry(entity).or_insert(at);
+                continue;
+            }
             let flat = |p: &Player| (p.at[0] - at[0]).powi(2) + (p.at[2] - at[2]).powi(2);
             let near = self
                 .players
@@ -836,10 +887,16 @@ impl Game {
     /// The ground is back: whoever is inside a block of it goes to the first free place above.
     fn settle(&self, host: &mut dyn ServerHost) {
         self.rescue(host);
+        let feet: HashSet<[i32; 2]> = self
+            .players
+            .iter()
+            .filter_map(|p| p.player.entity().position(&*host))
+            .map(|at| [at[0].floor() as i32, at[2].floor() as i32])
+            .collect();
         let filled: HashSet<[i32; 3]> = self
             .cells
             .iter()
-            .filter(|(.., gone)| *gone)
+            .filter(|([x, _, z], _, gone)| *gone && feet.contains(&[*x, *z]))
             .map(|(pos, ..)| *pos)
             .collect();
         for p in &self.players {
@@ -866,7 +923,9 @@ impl Game {
             let _ = HOLE.remove(host, Holder::Chunk(chunk));
         }
         self.cells.clear();
+        self.turns.clear();
         self.columns.clear();
+        self.safe.clear();
         self.plan.clear();
         self.held.clear();
         self.players.clear();
@@ -948,6 +1007,16 @@ fn hung(host: &dyn ServerHost, level: LevelRef, chunk: [i32; 2], floor: i32) -> 
         .filter_map(|entity| entity.bounding_box(host))
         .map(|[min, max]| [min.map(|v| v - 0.6), max.map(|v| v + 0.6)].map(block))
         .collect()
+}
+
+/// A note for each of the last five seconds.
+fn count(host: &mut dyn ServerHost, level: LevelRef, left: i32) {
+    if left <= 100 && left % 20 == 0 {
+        let pitch = if left == 20 { 1.5 } else { 1.0 };
+        for (player, _) in playing(&*host, level) {
+            sound(host, player, "minecraft:block.note_block.pling", 0.7, pitch);
+        }
+    }
 }
 
 /// Puts an entity at `at`, at rest.

@@ -1,6 +1,9 @@
 //! The rules of the game, without the game: names and letters, the draw, and what falls.
 use std::collections::BTreeSet;
 
+/// How far under a jumping player the ground still counts.
+pub const JUMP: i32 = 4;
+
 /// Words that are no name of their own: "Block of Gold" is no O.
 const LITTLE: [&str; 6] = ["of", "and", "the", "with", "on", "a"];
 
@@ -82,6 +85,23 @@ pub fn top(at: [i32; 2], feet: &[[i32; 3]], radius: i32) -> Option<i32> {
         .max()
 }
 
+/// How far the column `at` is from the nearest of the `feet`.
+pub fn far(at: [i32; 2], feet: &[[i32; 3]]) -> i32 {
+    feet.iter()
+        .map(|[x, _, z]| (at[0] - x).pow(2) + (at[1] - z).pow(2))
+        .min()
+        .map_or(0, i32::isqrt)
+}
+
+/// Whether a block goes though it has the letter: around who is `safe` only what is underfoot stays,
+/// or a meadow would stay whole when the letter is G.
+pub fn goes_too([x, y, z]: [i32; 3], safe: &[[i32; 3]], radius: i32) -> bool {
+    top([x, z], safe, radius).is_some()
+        && !safe.iter().any(|[px, py, pz]| {
+            (x - px).abs() <= 1 && (z - pz).abs() <= 1 && (-1 - JUMP..=0).contains(&(y - py))
+        })
+}
+
 /// A block's place in its chunk and which of the palette's it is, in one number.
 pub fn pack(x: i32, y: i32, z: i32, floor: i32, state: usize) -> Option<i32> {
     let high = u32::try_from(y - floor).ok().filter(|y| *y < 4096)?;
@@ -153,6 +173,15 @@ mod tests {
         assert_eq!(hole([-8, 0]), Some(90));
         assert_eq!(hole([3, 0]), Some(92));
         assert_eq!(hole([-8, 1]), None);
+    }
+
+    #[test]
+    fn around_a_safe_player_only_what_is_underfoot_stays() {
+        let goes = |at| goes_too(at, &[[0, 70, 0]], 8);
+        assert!(!goes([0, 69, 0]) && !goes([-1, 69, 1]));
+        assert!(goes([2, 69, 0]) && goes([0, 60, 0]) && goes([0, 74, 0]));
+        // Out of the hole, or with nobody safe: what has the letter stays.
+        assert!(!goes([9, 69, 0]) && !goes_too([2, 69, 0], &[], 8));
     }
 
     #[test]
