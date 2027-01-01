@@ -12,4 +12,4 @@ horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api", features =
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
+sdk = "0632bb989214233e82dcd837950a521c15d97d02"
