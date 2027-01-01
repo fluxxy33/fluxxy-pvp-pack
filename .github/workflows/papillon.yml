@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "What to publish: new (every one that has no release of its version yet), all, or one id"
+        description: "What to publish: new (every one that has no release of its version yet), all, one id, or a pattern such as papillon_*"
         default: new
 
 permissions:
@@ -122,7 +122,8 @@ jobs:
           case "${ONLY:-all}" in
             all | "$ID") wanted=true ;;
             new) if [ "$released" = 0 ]; then wanted=true; else wanted=false; fi ;;
-            *) wanted=false ;;
+            # One id, or a pattern such as papillon_*.
+            *) if [[ "$ID" == $ONLY ]]; then wanted=true; else wanted=false; fi ;;
           esac
           if [ "$wanted" = false ] || [ "$code" != 200 ] || { [ "$released" != 0 ] && [ "$sha" = "$current" ]; } \
             || { { [ "$released" = 0 ] || [ "$ONCE" = true ]; } && [ "$GITHUB_EVENT_NAME" = schedule ]; }; then
