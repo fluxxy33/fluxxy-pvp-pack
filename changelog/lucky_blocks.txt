@@ -1,1 +1,1 @@
-First version.
+The piggy bank drops the stacks of gold, emeralds and diamonds it should, not one of each.

@@ -1,6 +1,6 @@
 id = "lucky_blocks"
 name = "Lucky Blocks"
-version = "1.0.0"
+version = "1.0.1"
 description = "Break one and see: 129 surprises, from diamond rain to a very angry Warden."
 authors = ["fluxxy33"]
 license = "MIT"
