@@ -1,6 +1,6 @@
 [package]
 name = "mod-fluxxy-pvp"
-version = "1.0.13"
+version = "1.0.14"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -11,4 +11,4 @@ horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
 
 # The SDK build this mod is made for: `cargo horizon-mod update` moves it.
 [package.metadata.horizon]
-sdk = "b7fad5b4222906033b3a3621924169e9256b1eee"
+sdk = "0632bb989214233e82dcd837950a521c15d97d02"
